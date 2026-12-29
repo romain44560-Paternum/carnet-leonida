@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carnet de Leonida</title>
+<meta name="claude:search" content="Carnet de jeu GTA 6 en français : une carte interactive de Leonida et Vice City avec les véhicules spéciaux, armes, butins, secrets, épaves, bases secrètes, animaux et activités. Un curseur passe de la surface au souterrain : grottes, mines, tunnels, égouts, bunkers et leurs entrées. On touche un point pour ouvrir sa fiche, on coche ce qu'on a trouvé, on ajoute ses propres points et on compte ses collections. Interface prune et rose.">
+<meta name="carnet-version" content="2">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Righteous&display=swap">
+<meta name="theme-color" content="#1e0f2b">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+:root{color-scheme:dark;--bg:#1e0f2b;--up:#2d1a3d;--line:#4a3160;--ink:#fff4ec;--dim:#cbb6d6;--hot:#ff4f86;--sea:#1d9aa0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Righteous,Barlow,sans-serif;font-weight:400;line-height:1.08;margin:0}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:#ff9dbb}
+input,textarea,select{width:100%;background:var(--up);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+[hidden]{display:none!important}
+.btn{min-height:46px;padding:10px 16px;border-radius:10px;background:var(--up);border:1px solid var(--line);font-weight:600}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#2a0716}
+.btn.on{background:#ffd23f;border-color:#ffd23f;color:#2a1a00}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:10px 14px 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}
+header h1{font-size:22px}
+#q{min-height:44px}
+#chips{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}
+#chips button{flex:none;display:flex;gap:7px;align-items:center;min-height:44px;padding:0 13px 0 10px;border-radius:22px;background:var(--up);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--dim)}
+#chips button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#1e0f2b}
+#types{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+#types button{flex:none;min-height:44px;padding:0 11px;font-weight:600;font-size:15px;color:var(--dim);border-bottom:3px solid transparent}
+#types button[aria-pressed=true]{color:#ff7a9c;border-color:#ff7a9c}
+#rows h3{grid-column:1/-1;font-size:21px;margin:26px 0 4px;display:flex;justify-content:space-between;gap:12px}
+#rows h3:first-child{margin-top:6px}#rows h3 span{color:var(--dim);font:600 16px Barlow,sans-serif}
+</style>
+<header>
+<h1>Carnet de Leonida</h1>
+<input id="q" type="search" placeholder="Chercher un lieu, une voiture…" aria-label="Chercher">
+<div id="chips" role="group" aria-label="Filtrer par catégorie"></div>
+<div id="types" role="group" aria-label="Filtrer par type de véhicule" hidden></div>
+</header>
+<style>
+main{flex:1;position:relative;overflow:hidden;min-height:0}
+main>section{position:absolute;inset:0}
+.page{overflow-y:auto;background:var(--bg);padding:18px 16px 32px}
+.in{max-width:1040px;margin:auto}
+#map{background:var(--sea);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden}
+.base{position:absolute;left:0;top:0;display:block}#src{position:absolute;width:0;height:0;visibility:hidden}
+#pins,#names{position:absolute;left:0;top:0;width:0;height:0}
+#names{pointer-events:none;z-index:2}
+#names span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 13px Barlow,sans-serif;color:#33172a;text-shadow:0 0 2px #fff6e6,0 0 3px #fff6e6,0 0 4px #fff6e6,0 0 6px #fff6e6}
+#names .big{font:400 17px Righteous,sans-serif}
+#names .sea{color:#d9fbf6;text-shadow:none;font-style:italic}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;padding:0}
+.pin b{width:32px;height:32px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:2px solid #1e0f2b;display:grid;place-items:center;color:#1e0f2b;box-shadow:2px 0 0 #0004}
+.pin b svg{width:17px;height:17px;transform:rotate(45deg)}
+.pin.done b{opacity:.5}
+.pin.fav::after{content:"";position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#ffd23f;border:2px solid #1e0f2b}
+.pin.many{z-index:1}
+.pin.many b{border-radius:50%;transform:none;width:38px;height:38px;background:#1e0f2b;color:var(--ink);border-color:var(--hot);font:700 16px Barlow,sans-serif}
+.tools,#add,#tip,#group,#lv,#ln{z-index:3}
+#lv{position:absolute;left:12px;right:12px;top:12px;max-width:350px;height:48px;display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;touch-action:none}
+#lv button{height:46px;padding:0 12px;font-weight:600;font-size:15px;color:var(--dim)}#lv button[aria-pressed=true]{color:#ffd23f}
+#lv input{flex:1;min-width:0;width:0;height:46px;min-height:0;margin:0;padding:0;border:0;background:none;accent-color:#ffd23f}
+#ln{position:absolute;left:12px;top:66px;margin:0;padding:3px 9px;border-radius:8px;background:#1e0f2bcc;font-size:14px;color:var(--ink);pointer-events:none}
+#cu{pointer-events:none}
+#map.un{background:#2a1838}#map.un #names span{color:#ffe9d2;text-shadow:0 0 4px #1e0f2b,0 0 4px #1e0f2b;opacity:.75}
+.tools{position:absolute;right:12px;bottom:14px;display:grid;gap:8px}
+.tools button{width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;border:1px solid var(--line)}
+#add{width:auto!important;padding:0 16px;font-weight:700;background:var(--hot)!important;color:#2a0716;position:absolute;left:12px;bottom:14px;height:48px;border-radius:12px}
+#tip{position:absolute;left:12px;right:12px;top:72px;margin:auto;max-width:440px;background:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#group{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:14px 16px 20px}
+#group h4{margin:14px 0 8px;font-size:15px;color:var(--dim);font-weight:600}
+.zs{display:flex;flex-wrap:wrap;gap:8px}
+.zs button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--up);border:1px solid var(--line);font-weight:600}
+.zs b{color:var(--hot);margin-left:4px}
+.pin.tg{z-index:2}.pin.tg::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--hot);animation:pu 1.1s ease-out 4}
+@keyframes pu{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:.2}}
+.fd{display:grid;gap:12px}.fd ol{color:var(--dim)}.fd .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.fd .btn.hot{color:#2a0716}.fd .btn.on{color:#2a1a00}
+.fd label.btn{position:relative}.fd label.btn input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.fd label:focus-within{outline:3px solid #ffd23f}
+.fd .sl{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;font-weight:600}.fd input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}
+#group header{padding:0 0 6px;display:flex;justify-content:space-between}
+@media(min-width:760px){#group{left:auto;right:12px;top:12px;bottom:auto;width:360px;border-radius:16px}}
+</style>
+<main>
+<section id="map" tabindex="0" aria-label="Carte de Leonida : flèches pour se déplacer, plus et moins pour zoomer">
+<canvas id="cv" class="base" aria-hidden="true"></canvas><svg id="src" aria-hidden="true"><g id="world"></g></svg>
+<canvas id="cu" class="base" aria-hidden="true" hidden></canvas>
+<div id="names" aria-hidden="true"></div>
+<div id="pins"></div>
+<div id="lv"><button id="l0">Surface</button><input type="range" id="ur" min="0" max="100" step="1" value="0" aria-label="Passer de la surface au souterrain"><button id="l1">Souterrain</button></div><p id="ln" hidden></p>
+<button id="add">Ajouter un point</button>
+<div class="tools">
+<button id="zz" aria-label="Aller à une zone"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11.500a7 7 0 0114 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/></svg></button>
+<button id="zl" aria-label="Fond de carte"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></svg></button>
+<button id="zi" aria-label="Zoomer"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="zo" aria-label="Dézoomer"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="zf" aria-label="Voir toute la carte"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div id="tip" hidden><span>Touche la carte à l'endroit du point.</span><button class="btn" id="tipx">Annuler</button></div>
+<div id="group" hidden></div>
+</section>
+<style>
+.row{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);min-height:62px}
+.ic{width:38px;height:38px;border-radius:11px;background:var(--c);color:#1e0f2b;display:grid;place-items:center;flex:none}
+.ic.pic{width:112px;height:auto;background:none}
+.row span:nth-child(2){flex:1}
+.row strong{display:block;font-weight:600;line-height:1.25}
+.row small{font-size:14px;color:var(--dim)}
+.row.done strong{text-decoration:line-through;color:var(--dim)}
+.st{font-size:14px;color:#ffd23f;font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:8px}
+.top h2{font-size:32px}
+.top select{width:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:0 32px}
+</style>
+<section id="list" class="page" hidden><div class="in"><div class="top"><h2>Tous les lieux</h2><select id="show" aria-label="Afficher"><option value="all">Tout</option><option value="todo">Reste à faire</option><option value="done">Déjà fait</option><option value="fav">Favoris</option></select></div><div class="cols" id="rows"></div></div></section>
+<style>
+.pct{font:400 clamp(56px,16vw,104px)/1 Righteous,sans-serif;color:var(--hot)}
+.bar{height:12px;border-radius:6px;background:var(--up);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--hot))}
+.pg{padding:12px 0;border-bottom:1px solid var(--line)}
+.pg>div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-weight:600}
+.cnt{display:flex;gap:8px;align-items:center;margin-top:10px}
+.cnt button{width:46px;height:46px;border-radius:10px;background:var(--up);border:1px solid var(--line);font-size:22px;font-weight:700}
+.cnt input{width:86px;text-align:center}
+.news{position:fixed;left:16px;right:16px;bottom:78px;max-width:440px;margin:auto;z-index:9;background:#ffd23f;color:#2a1a00;font-weight:700;border-radius:12px;padding:13px 16px;text-align:center}
+.cnt small{color:var(--dim);font-size:14px;flex:1}
+.th{display:block;background:#4b2a7b;border-radius:10px;width:112px;height:auto;flex:none}
+.row.done .th{opacity:.55}
+.hero{margin-top:18px}.hero .th{width:100%;border-radius:16px}
+#prog h2{font-size:26px;margin:32px 0 6px}
+</style>
+<section id="prog" class="page" hidden><div class="in" id="progin"></div></section>
+<style>
+#sheet{padding:0 0 40px}
+.mini{height:min(38vh,340px);position:relative;background:var(--sea);overflow:hidden}
+.mini svg,.mc{width:100%;height:100%;display:block}.mc{position:absolute;inset:0}.mini .pin b svg{width:17px;height:17px}
+.mini .pin{left:50%;top:50%;transform:scale(1.35)}
+.back{position:absolute;left:12px;top:12px;background:var(--bg);z-index:1}
+.body{max-width:1040px;margin:auto;padding:20px 16px 0;display:grid;gap:24px}
+.body h2{font-size:clamp(30px,8vw,46px);margin:8px 0 4px}
+.body h3{font-size:19px;margin-bottom:6px}
+.tag{display:inline-flex;gap:8px;align-items:center;background:var(--c);color:#1e0f2b;font-weight:700;border-radius:8px;padding:5px 11px 5px 8px;font-size:15px}
+.dim{color:var(--dim)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lead{font-size:19px;line-height:1.45}
+.sec+.sec{margin-top:22px}
+ol{margin:0;padding-left:1.4em}li{margin:0 0 9px;padding-left:4px}
+.ph{width:100%;max-height:70vh;object-fit:contain;border-radius:16px;display:block;background:var(--up)}
+.pb{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.pb .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.pb input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.pb label:focus-within{outline:3px solid #ffd23f}
+textarea{min-height:92px;resize:vertical;display:block}
+@media(min-width:800px){.body.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px}}
+form label{display:block;font-weight:600;margin-top:16px}
+form .acts{margin-top:22px}
+</style>
+<style>
+.lk{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:66px}
+.lk span{flex:1}.lk strong{display:block;font-size:17px;color:#ff9dbb}.lk small{font-size:15px;color:var(--dim)}.lk svg{color:var(--hot)}
+#links h2{font-size:32px;margin-bottom:6px}#links h3{font-size:21px;margin:28px 0 2px}
+</style>
+<section id="links" class="page" hidden><div class="in"><h2>Liens utiles</h2><p class="dim">Des sites de fans et de presse, sans garantie : le jeu reçoit des mises à jour.</p><h3>En français</h3><div class="cols"><a class="lk" href="https://www.gta6.fr/guide/vehicules-uniques.html"><span><strong>gta6.fr</strong><small>Véhicules uniques : lieu précis et clé clonée ou non. Le premier à ouvrir pour une voiture.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://gta6map.city/fr/secrets/rare-vehicles/"><span><strong>gta6map.city, véhicules rares</strong><small>72 emplacements, notés confirmés ou signalés par des joueurs.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://www.journaldugeek.com/2026/12/14/gta-6-notre-guide-pour-trouver-les-voitures-rares-exclusives-ou-speciales-du-jeu/"><span><strong>Journal du Geek, voitures rares</strong><small>Traceur, serrure et prix d'immatriculation, voiture par voiture.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://www.journaldugeek.com/2026/12/19/guide-gta-6-3-vehicules-blindes-qui-seront-parfaits-pour-les-braquages-ou-les-missions-intenses/"><span><strong>Journal du Geek, blindés</strong><small>Trois véhicules blindés et comment les récupérer.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a></div><h3>Cartes interactives, en anglais</h3><div class="cols"><a class="lk" href="https://www.vicecitytracker.com/places/tunnels"><span><strong>Vice City Tracker, tunnels</strong><small>14 tunnels de route et de train, avec leur position sur la carte.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://thegtamap.com/gta-6/locations/leonida-tunnel"><span><strong>The GTA Map, tunnels</strong><small>La liste des 29 tunnels de route et de train, chacun avec son repère.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://vice-city.app/map"><span><strong>vice-city.app</strong><small>Plus de 12 000 points, itinéraires et suivi du 100 %, sans compte.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://savegarage.dev/map"><span><strong>Save Garage</strong><small>Carte en 2D ou 3D, avec les lieux d'apparition des véhicules.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://www.gtabase.com/gta-6/map/?feature=standout-vehicle"><span><strong>GTABase, véhicules spéciaux</strong><small>Les 281 véhicules « Standout » sur une carte.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a></div><h3>Guides précis, en anglais</h3><div class="cols"><a class="lk" href="https://gtaplaybook.com/gta6/map/"><span><strong>GTA Playbook</strong><small>Scans, flamants et cartes à collectionner, avec des repères détaillés.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://www.powerpyx.com/gta-6-all-meditation-spot-locations/"><span><strong>PowerPyx, méditations</strong><small>Tous les lieux, et ce qui compte pour le trophée et le 100 %.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://game8.co/games/GTA-6/archives/639051"><span><strong>Game8, codes de portes</strong><small>Codes des portes et des garages.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a><a class="lk" href="https://gta6info.com/wiki/Hauners_Ridgway"><span><strong>GTA6Info, Hauners Ridgway</strong><small>Le blindé caché, étape par étape.</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5L6 18"/></svg></a></div></div></section>
+<section id="sheet" class="page" hidden></section>
+</main>
+<style>
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{min-height:56px;font-weight:600;font-size:15px;color:var(--dim);display:grid;justify-items:center;align-content:center;gap:2px}
+nav button[aria-current=page]{color:var(--hot)}
+</style>
+<nav aria-label="Vues">
+<button data-v="carte"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Carte</button>
+<button data-v="liste"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0"/></svg>Liste</button>
+<button data-v="progression"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Progression</button>
+<button data-v="liens"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></svg>Liens</button>
+</nav>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- catégories ---------- */
+const C={
+veh:['Véhicules','#ff7a9c','<path d="M3 13l2-6h14l2 6v5H3zM6 18v2M18 18v2M7 14h1M16 14h1M4 12h16"/>'],
+ arm:['Armes','#ff9a3d','<circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>'],
+ but:['Butins','#ffd23f','<path d="M4 10h16v9H4zM4 10l2-5h12l2 5M12 9v5"/>'],
+ sec:['Secrets','#c79bff','<path d="M8 9a4 4 0 118 0c0 3-4 3-4 6M12 19h0"/>'],
+ dec:['33 découvertes','#9fe8ff','<path d="M2 9c3-3 5 3 10 0s7-3 10 0M2 15c3-3 5 3 10 0s7-3 10 0"/>'],
+ epa:['Épaves','#5fd0c4','<path d="M3 15l3 5h12l3-7-9 2zM11 14V3l7 7-7 1"/>'],
+ bas:['Bases secrètes','#f0a35e','<path d="M3 20V10l9-6 9 6v10M9 20v-7h6v7M3 20h18"/>'],
+ sou:['Souterrains','#ffb14a','<path d="M3 20v-7a9 9 0 0118 0v7M8 20v-6a4 4 0 018 0v6M2 20h20"/>'],
+ cre:['Créatures','#ff8f7a','<path d="M9 21c-3 0-3-4-2-7s2-6 5-6 5 4 4 8-3 5-7 5zM6 7h0M9.500 4h0M13.500 4h0M17 6h0"/>'],
+ vue:['Photos et scans','#7fd6ff','<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/>'],
+ med:['Méditation','#8ff0d0','<circle cx="12" cy="6" r="2.5"/><path d="M12 10v5M5 15l7-3 7 3M4 20c5-4 11-4 16 0"/>'],
+ ani:['Animaux','#b6e36a','<path d="M8 15c0-3 8-3 8 0s1 5-4 5-4-2-4-5zM5 11h0M9 6h0M15 6h0M19 11h0"/>'],
+ act:['Activités','#ffb3e6','<path d="M6 21V4l12 4-12 5"/>'],
+ nat:['Naturisme','#ffc59e','<path d="M3 12a9 9 0 0118 0zM12 12v8M12 3v1M8 20h8"/>'],
+ gar:['Ateliers','#dfe3ea','<path d="M14 7a4 4 0 015-3l-2 3 2 2 3-1a4 4 0 01-6 4l-8 9-3-3 9-8z"/>'],
+ moi:['Mes points','#ffffff','<path d="M12 20s-8-5-8-11a4.500 4.500 0 018-2.500A4.500 4.500 0 0120 9c0 6-8 11-8 11z"/>']};
+const ico=c=>`<svg class="i" viewBox="0 0 24 24">${C[c][2]}</svg>`;
+/* ---------- zones : nom, comté, x, y, niveau d'étiquette ---------- */
+const Z={
+ mor:['Moreau','Lummox',386,128,1],kal:['Mont Kalaga','Lummox',395,232,0],bon:['Bonanza','Lummox',372,176,2],gra:['Grayson','Lummox',262,292,1],mil:['Millport','Lummox',562,216,1],tal:['Lac Tallaloko','Lummox',528,182,2],fra:['Îles Frampton','Lummox',508,84,2],
+ pog:['Port Gellhorn','Kelly',232,388,0],dra:['Draper Island','Kelly',160,305,2],hog:['Wild Hog Point','Kelly',180,422,2],rac:['Gellhorn Raceway','Kelly',206,520,1],man:['Manifest Canyon','Kelly',372,336,1],amb:['Ambrosia','Kelly',452,384,0],eme:['Emerald Springs','Kelly',362,478,1],buc:['Buckskin Swamp','Kelly',376,565,1],frog:['Frogswater','Kelly',314,516,2],
+ wan:['Waning Sands','Leonard',630,372,1],bel:['Belville','Leonard',540,438,1],lac:['Lac Leonida','Leonard',508,326,1,'sea'],
+ shk:['Sharktooth Island','Leonard',642,293,2],
+ lbay:['Leonida Bay','Mariana',322,985,2,'sea'],fea:['Îles Featherstone','Lummox',268,108,2],
+ har:['Little Hardin Island','Leonard',662,253,2],
+ lea:['Leaf Links','Vice-Dale',655,468,2],was:['Washington Beach','Vice-Dale',738,480,2],oce:['Ocean Beach','Vice-Dale',742,590,1],vib:['Vice Beach','Vice-Dale',742,540,2],ria:['Rialto Islands','Vice-Dale',661,546,2],sta:['Starfish Island','Vice-Dale',680,582,2],
+ sto:['Stockyard','Vice-Dale',604,512,2],per:['La Perle','Vice-Dale',564,532,2],cro:['Crosstown','Vice-Dale',588,550,2],roc:['Rockridge','Vice-Dale',552,570,2],bay:['Bayside','Vice-Dale',612,566,2],bal:['Balsero','Vice-Dale',508,584,2],cub:['Little Cuba','Vice-Dale',554,606,2],dow:['Downtown','Vice-Dale',596,628,2],sal:['Salton','Vice-Dale',541,650,2],
+ vcia:['Aéroport VCIA','Vice-Dale',492,668,1],teq:['Tequesta','Vice-Dale',574,691,2],tre:['Tequesta Retreat','Vice-Dale',618,689,2],por:['Port Vice City','Vice-Dale',676,654,1],dal:['Dalton Island','Vice-Dale',738,708,2],glo:['Gloriana Key','Vice-Dale',674,718,2],cat:['Catalan Key','Vice-Dale',616,748,2],pea:['Peacock Bay','Vice-Dale',556,740,2],sou:['Southside','Vice-Dale',522,752,2],ham:['Hamlet','Mariana',462,822,0],
+ sko:['South Kelly','Kelly',250,562,2],
+ cap:['Capri','Mariana',202,606,0],blp:['Belpoint','Mariana',96,614,1],bob:['Bobcat Key','Mariana',258,770,2],wat:['Watson Bay','Mariana',312,828,1],grs:['Grassrivers','Mariana',386,862,1],spa:['South Point Airfield','Mariana',458,896,2],wet:['Wetman Bay','Mariana',340,928,2,'sea'],sho:['Shoeless Keys','Mariana',404,972,2,'sea'],
+ big:['Big Pine','Mariana',322,742,1],
+ key:['Key Lento','Mariana',476,988,0],mar:['Maroon Key','Mariana',358,1050,2],abi:['Abismo Key','Mariana',318,1080,1],pek:['Permit Keys','Mariana',266,1016,2,'sea'],mza:['Mile Zero Air Station','Mariana',196,1032,1]};
+const SRC={F:['gta6.fr','https://www.gta6.fr/guide/vehicules-uniques.html'],V:['Vice Vaulted','https://www.vicevaulted.com/map'],P:['GTA Playbook','https://gtaplaybook.com/gta6/map/'],X:['PowerPyx','https://www.powerpyx.com/gta-6-all-meditation-spot-locations/'],M:['gta6map.city','https://gta6map.city/routes/legendary-animals/']};
+const K='Clé clonée nécessaire.',A=' Traceur avancé à bord.',CUT='Outil de découpe pour ouvrir le conteneur.';
+/* catégorie | nom | zone | dx | dy | où | accès | source */
+const D=`veh|Hauners Ridgway|big|-44.8|-21.4|Blindé à tourelle caché dans un hangar souterrain (IAA Black Site), dans les bois à l'ouest de Big Pine, vers Tola Bay. La trappe est au sud de l'Ammu-Nation de la route, son clavier est fixé à un arbre.|Gratuit, ni alarme ni traceur. On ne peut pas l'immatriculer, mais il réapparaît dans le hangar.|R
+veh|Patriot blindé de l'armée|spa|2.7|-4.0|Seul au fond du hangar arrondi de South Point Airfield, au sud de Hamlet, près de la route des Keys.|Cloneur de clés nécessaire. Véhicule militaire : impossible à immatriculer.|J
+veh|Emancipator Stallion|frog|3.1|-9.3|Muscle car blindée dans un garage en bois à Frogswater, à l'ouest d'Ambrosia.|Code du clavier sur le côté : 120113. Ne change pas les vitres, tu perdrais le blindage.|J
+veh|Hauners Brigade|gra|-2.9|-2.6|Camion blindé du SWAT, pendant une descente de police à Grayson.|Le soir ou la nuit seulement. Traceur militaire à bord.|G
+veh|Hauners APC|mza|13.6|-8.3|Transport de troupes à huit roues, sur la base de Mile Zero.|Base très gardée.|Q
+veh|Vanessa's Growler|per|3.7|10.3|Sportive rose dans le garage au nœud rose, à côté d'Auntie's Place, sur Del Rio Boulevard.|Chapitre 3 seulement. Code : 92665, après avoir lu les messages sur l'ordinateur de l'appartement.|O
+sec|Mémorial Friends of Freedom|dow|10.0|1.3|À l'est de Downtown, sur Catalan Boulevard. José Bermúdez est près du mur dédié à Russo.|Viens de jour. C'est le départ de la piste du Ridgway.|R
+sec|Appartement de José Bermúdez|cub|0|-4.0|NW 4th Avenue, à Little Cuba. Escalier extérieur à droite, puis deuxième porte à droite.|Code de la porte : 010317. Regarde le plan du bunker, écoute la bande jusqu'au bout et examine la photo sur le frigo.|5
+sou|Selkie Hole|eme|-14.0|-30.3|Grotte inondée à l'ouest d'Emerald Springs. Entrée : passe le grillage à côté de la cabane en bois Selkie Hole, descends les marches et saute dans le bassin bleu.|Bouteilles et lampe gratuites à la cabane. Dedans : l'Explorer's Knife et des morceaux de météorite. Certains passages n'ont pas de corde.|1
+sou|Selkie Hole, autre entrée|eme|-0.5|-30.3|Bassin dans un passage souterrain, à environ 109 m à l'est de l'entrée principale.|C'est une des entrées et sorties de la grotte. Prends d'abord le matériel de plongée à la cabane.|x
+sou|Tunnel des évadés|frog|6.3|-31.6|Grange rouge juste au nord de la prison Leonida State, près de l'Emerald River. Entrée : force la petite porte sur le côté, près des vieux pneus.|Viens seul : si vous êtes deux, choisis de vous séparer. Dedans : le pistolet unique Convict Kalinga .50 et le code 120113 de l'Emancipator Stallion.|z
+sou|Mine d'or MacAlister|mor|-1.0|-6.1|Au sud de Bonanza, à l'ouest de Moreau. Entrée : une ouverture sombre dans le grand tunnel routier, à pied avec une lampe.|Ne saute pas dans le puits : la chute tue. Le tunnel finit au fond, avec des os et des traces de sang. Le mystère n'est pas résolu.|w
+sou|Mine abandonnée|kal|48.6|-55.3|Sur le Mont Kalaga, 85 m à l'est de Redshaw's General Store.|Trous verticaux mortels. Liée aux personnes disparues et au fantôme d'Alvan. Rien à prendre en balade libre.|x
+sou|Grotte de la cascade|kal|13.3|-27.5|Gorge du Mont Kalaga, près du réservoir. Entrée : depuis la passerelle en bois, saute dans le bassin et nage derrière la cascade.|Dedans : un campement éclairé et un flamant rose à abattre pour la cocaïne.|n
+sou|Égout des tortues|tal|19.4|-0.5|Sortie d'égout en béton au sud-est du lac Tallaloko, avec un liquide vert.|Après 22 h : quatre tortues, un rat et des pizzas. Scanne le liquide vert avec WAiNK.|x
+sou|Égouts sous Downtown|dow|29.0|-37.0|Sous l'eau, à l'est de Downtown. Entrée : saute du pont de l'autoroute, près du bâtiment technique, plonge et cherche la bouche d'égout.|Bonne cachette contre la police. Certains conduits mènent à des zones sous alarme.|2
+sou|Tunnel de Port Vice City|por|-25.0|-20.0|Tunnel routier de Mariner's Highway, sous la baie. Une entrée sur Waxman Island, à côté de l'Interstate 404, l'autre au milieu du port, près de l'Interstate 397.|Se traverse en voiture.|3
+sou|Tunnel ferroviaire de Fairy Lane|gra|21.7|-52.2|Voie ferrée, au sud de Fairy Lane.|Attention aux trains : reste près du mur. Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire de Pet Cemetery|gra|16.6|-81.4|Voie ferrée, juste à l'ouest de Pet Cemetery.|Attention aux trains : reste près du mur. Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire de Yorktown|mor|-78.1|57.6|Voie ferrée, à l'ouest du Motorcycle Memorial.|Attention aux trains : reste près du mur. Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire du Motorcycle Memorial|mor|-50.5|46.0|Voie ferrée, au nord-est du Motorcycle Memorial.|Attention aux trains : reste près du mur. Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire de la papeterie Lawton|mor|-14.1|28.1|Voie ferrée, au nord-ouest de Lawton Co. Paper Mill.|Attention aux trains : reste près du mur. Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire de Kalaga Watch Tower|kal|34.9|-58.7|Voie ferrée, au nord-ouest de Kalaga Watch Tower.|Attention aux trains : reste près du mur. Une entrée est visible sur la carte, l'autre est supposée.|6
+sou|Tunnel routier de Switchback|kal|74.3|-4.3|Route, près de Switchback Watch Tower.|Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire de Richard Barebone Park|mil|39.7|51.0|Voie ferrée, au sud-ouest de Richard Barebone State Park.|Attention aux trains : reste près du mur. Une entrée est visible sur la carte, l'autre est supposée.|6
+sou|Tunnel ferroviaire de Manifest Creek|man|-75.9|-42.5|Voie ferrée, au nord de Manifest Creek.|Attention aux trains : reste près du mur. Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire de Manifest Canyon|man|-50.9|-25.5|Voie ferrée, au sud de Manifest Canyon.|Attention aux trains : reste près du mur. Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel routier de Manifest Canyon|man|-45.5|-41.0|Route, au nord-est de Manifest Canyon.|Les deux entrées sont en jaune sur la carte.|6
+sou|Tunnel ferroviaire de McKittrick Farm|amb|-80.4|-31.0|Voie ferrée, au nord-ouest de McKittrick Farm.|Attention aux trains : reste près du mur. Les entrées ne sont pas relevées : seul le centre est placé.|6
+sou|Tunnel routier de Jimmy Meyer Citrus|eme|-76.9|-16.9|Route, au sud de Jimmy Meyer Citrus.|Les deux entrées sont en jaune sur la carte.|6
+sou|Grotte de Leaf Links|lea|17.0|-5.0|Au golf de Leaf Links. Entrée : dans les faux rochers rouges du parcours.|Une grotte avec de l'eau et un passage dans la roche.|n
+sou|Conduits de Mile Zero|mza|-23.0|42.0|Passage souterrain militaire, sur la côte sud de la base. Entrée : dans une petite clairière entre les arbres, trois bouches d'égout. Celle de droite n'a plus de barreaux.|On ressort dans la base, à découvert, près d'un hélicoptère. Zone interdite : 3 étoiles si on te repère. Dans la mission du braquage, un second conduit passe sous le hangar, à côté de la tour radio.|4
+sou|L'homme des égouts|oce|-4.0|8.0|Grille ronde sur une allée de parc bordée d'arbres, à Ocean Beach, entre les arbres et la clôture.|On lui parle à travers la grille. Il réapparaît ensuite sous d'autres bouches d'égout : quatre rencontres en tout.|o
+bas|Bunker de Sharktooth Island|shk|-4.8|-9.4|Petite île au nord de Waning Sands. Entrée ronde en béton couverte de graffitis, porte côté nord.|Porte : 010317. Coffre : 2975, avec le pistolet de Russo et la photo qui mène au second bunker.|v
+veh|Gold Rush Tempesta|oce|10.5|-1.3|Sur Shore Drive, à Ocean Beach. Supercar dorée de la série Blinged Up.|${K}${A}|F
+veh|Oubliette Coquette|per|-5.0|17.5|Dans un conteneur au sud de La Perle. Série Retro.|${CUT}|F
+veh|Cherry Bomb Chino|cub|-21.1|5.9|Dans l'enceinte de Saber Shipping Yard, à l'ouest de Little Cuba.|Se récupère pendant l'opération illégale de Saber Shipping.|F
+veh|Nightlight Schafter|cub|7.1|11.1|Sur le site de Casa Guardia, à Little Cuba. Série Street Racer.|Site tenu par un gang (opération illégale).|F
+veh|Speedy Boomazoom|cub|0.1|17.5|Scooter pour seniors, dans un garage au sud de Little Cuba.||F
+veh|Bloodbath Phoenix|sal|5.0|15.5|Chez Slator Towing, au sud-est de Salton.|Site tenu par un gang (opération illégale).|F
+veh|Tsunami Zorrusso|pea|10.3|8.2|Garage d'une villa au sud-est de Peacock Estates.|${K}|F
+veh|Class Act Comet|sta|-12.8|17.7|Jardin de la villa au sud-ouest de Starfish Island.|${K}|F
+veh|Dante's Vitello|sta|-5.8|11.3|Supercar verte et jaune, garage de la villa de Dante, sur Starfish Island.|${K}|F
+veh|Gilded Dubsta|sta|4.6|10.2|Garage d'une villa de Starfish Island. Version dorée.|${K}|F
+veh|Big Cat Furia|sta|12.1|6.7|Villa au nord-est de Starfish Island.|${K}|F
+veh|Andrew Node's Thrax|sta|-0.6|17.1|Garage de Sabal Circle, au sud de Starfish Island. Hypercar.|Portes ouvertes, aucune clé à prévoir.|F
+veh|Royal Ruby Emerus|ria|1.6|-8.1|Au sud de la villa Vespucci Mansion, sous un garage ouvert près de l'entrée côté rue.|Site tenu par un gang. Pas besoin de clé clonée.|F
+veh|Dolce Vita RSX|ria|5.6|-13.0|Garage ouvert sur Vespucci Island.||F
+veh|Bubblegum Growler et Pink Licorice Astron|ria|3.9|5.6|Deux voitures roses dans le même garage de villa, sur Vespucci Island.|${K}|F
+veh|Lustrous Toros|ria|27.7|-11.0|Garage d'une villa de Casanova Island.|${K}|F
+veh|Mojito Tempesta|tre|2.5|-0.3|Sur l'île résidentielle de Tequesta Retreat.|${K}${A}|F
+veh|Red Queen Dubsta|lea|-2.6|-9.8|Dans une villa de Leaf Links.|${K}|F
+veh|Honeycomb Emerus et Lipgloss Vitello|cro|2.9|2.4|Sur le parking du loueur Dolos Exotic Car Rental, à Crosstown.|${K} L'Emerus a un traceur avancé.|F
+veh|Pop Art Cypher|bay|-6.0|-13.6|Parking souterrain de Panos Plaza, à Bayside. Série Fine Art.||F
+veh|Anarchist Dominator|bay|-4.5|3.8|Dernier niveau, sur le toit d'un parking à étages de Bayside.||F
+veh|Kinetic Dominator|roc|-5.1|-3.1|Parking de Synergy Plaza, à Rockridge.||F
+veh|Emilio's Lectro|roc|7.0|-4.5|Moto de course chez Emilio's Auto Center, à Rockridge.|Aucune clé nécessaire.|F
+veh|Hornet Growler|oce|-4.0|-5.7|Deuxième niveau d'un parking d'Ocean Beach.|${K}|F
+veh|Chameleon Elegy|oce|-17.1|-15.8|Parking du parc d'Ocean Beach. Un Lagoon Schafter est aussi dans un conteneur du même parc.|Voiture verrouillée. ${CUT}|F
+veh|Big Shot Baller-STD|was|-8.7|-4.4|Parking de Washington Beach.|Verrouillé, avec alarme.|F
+veh|Black Widow Emerus|por|21.4|4.3|Dans un conteneur Scoop du port de Vice City.|${CUT}|F
+veh|Atlantic Volatus|vcia|-40.3|22.2|Hélicoptère de luxe dans un hangar de la zone réglementée de l'aéroport.|Ouvert, mais ni revente ni immatriculation possibles.|F
+veh|Booty FCR 1000|vcia|25.0|28.0|Garage des loueurs de l'aéroport, section A.|Moto avec alarme.|F
+veh|Avion de ligne|vcia|7.6|1.9|Portes E3 et E4 du terminal.|Prends l'escalier à côté de la passerelle d'embarquement.|V
+veh|Gunrunner Kamacho|bal|-11.3|-1.1|Garage arrière du Leonida Carrier Warehouse, à Balsero. 4x4 blindé.||F
+veh|Thicc Esskey|sou|-2.1|3.4|Garage d'une supérette de Southside.|Verrouillé, avec alarme.|F
+veh|Mosaic Dibnah|dal|-5.8|19.9|Yacht amarré dans la marina au sud de Dalton Island.|${K}|F
+veh|Spiderweb Coquette|key|-5.4|3.8|Garage fermé d'une maison de Key Lento.|Code du clavier derrière le garage : 092319.|F
+veh|Driveshaft Hustler|key|14.9|-13.6|Sur Dolphin Drive, à Key Lento.||F
+veh|Rudolph Tao|key|37.5|-30.5|Bateau au bout nord-est de Sunset Drive.|Pas de traceur.|F
+veh|Avion de chasse|mza|2.0|-21.4|Sur la base militaire de Mile Zero.|Base très gardée : repère ta sortie avant d'entrer.|V
+veh|Char Rhino|mza|-5.2|36.6|Au sud de la base militaire de Mile Zero.|Base très gardée.|V
+veh|Status RSX|rac|24.1|-54.5|Sur une dépanneuse près du Gellhorn International Raceway.|${K}|F
+veh|Voiture de drift préparée|rac|4.3|-49.9|Dans le garage des bureaux du circuit de Gellhorn.|Entre par la porte latérale des bureaux, puis traverse jusqu'au garage.|V
+veh|Shining Sea Squalo|pog|-17.1|25.6|Bateau au quai de Brooks Boatworks.||F
+veh|Yesteryear Boomazoom|pog|-1.9|5.8|Scooter électrique pour seniors, bleu et rouge, derrière une friperie de Port Gellhorn.||V
+veh|Petits avions|hog|-7.9|-3.8|Stationnés dehors sur la piste de Wild Hog Point, à l'ouest de Port Gellhorn.||V
+veh|Devil's Rope Gauntlet|amb|-3.2|-15.7|Au garage Hog Stars, au centre d'Ambrosia.|Site tenu par un gang. Ni alarme ni traceur.|F
+veh|Gold Rope Infernus|amb|17.1|-4.1|Sur Reservoir Street, à Ambrosia.|${K}|F
+veh|Will O' The Wisp|buc|6.7|-15.5|Hydroglisseur à un ponton de Buckskin Swamp.||V
+veh|Kyle's Mallard|bel|-44.8|-24.8|Hydravion à McKittrick Farm, dans l'est du comté de Kelly.||V
+veh|Hung Carbon RS|bel|23.4|5.7|Moto pendue à un arbre près d'un bar de bikers, à Belville.||V
+veh|Gold Scarab Windsor et Queen Bee Paragon|wan|34.0|2.1|Dans deux villas voisines sur la plage de Waning Sands.|${K} La Windsor a un traceur avancé.|F
+veh|Glamor Caddy|wan|15.2|-58.2|Au nord de Waning Sands.|Pas de traceur. À scanner avec WAiNK.|F
+veh|Emerald Zombie Bobber|gra|6.3|8.1|Garage derrière une maison de Grayson.|Verrouillé, avec alarme.|F
+veh|Venomous Marshall|kal|36|18|Monster truck dans une grange du parc national du Mont Kalaga.||V
+veh|Enforcer Coquette|cap|-7.0|13.7|Exposée sur un podium devant le commissariat, au sud-ouest de Capri.|${K}|F
+veh|Seaspray Emerus|cap|-22.2|-23.0|Garage au nord-ouest de Capri. Série Stock Car.|${K}|F
+veh|Stolen Valor 300-H|bob|14.8|17.3|Avion rétro sur la piste au sud-est de Bobcat Key.||F
+veh|Black Moth Kamacho|wat|-7.3|-13.1|Repaire de La Polilla Negra, à Watson Bay.|Gardé par des mercenaires.|F
+bas|Armurerie du Type 9|bal|-57.7|-1.1|Cour grillagée au sud-ouest du stand Griffin Shooting Range. Entre dans le mobil-home à antennes : la trappe est au sol, près de la gazinière.|Pas de code. Dedans : le Type 9 et un lance-roquettes H-AT avec quatre roquettes. Range-le dans ton coffre de voiture.|v
+arm|Fusil sniper FF-SR|was|-21.8|-23.3|Sur l'héliport de la plus haute tour de Northside Avenue, à Washington Beach.||V
+arm|Garage du Sunrise Motel|teq|3.9|-2.3|Fusil d'assaut et lance-grenades derrière les rouleaux de papier toilette.||V
+arm|Fusils dorés VF-G1 et KZ-59|wat|13.0|-0.1|Sur les sites de gangs de Watson Bay.|Il faut nettoyer les sites.|V
+arm|Comshot 12|key|-7.7|-4.9|Maison de la côte nord-ouest de Key Lento, derrière la porte de la salle de bain.||V
+arm|Sniper SM-69|key|7.6|-3.5|En haut de la grande tour au-dessus de la boutique Nifty Threads.||V
+epa|Épaves des Permit Keys|pek|17.6|23.6|Bateau espion en bois échoué sur la plage, à la pointe sud de l'île sud-est des Permit Keys, à l'est de Mile Zero. Une trappe dans le pont cache un pistolet .38 silencieux.|Accessible dès le chapitre 1, en bateau. Des guides signalent aussi un fusil à pompe dans le coin.|f
+arm|Laird 350 du Kingfisher|ham|4.2|49.4|Motel délabré au sud de Hamlet, dans la chambre du tigre.|Le tigre est vraiment dans la chambre.|V
+but|Apollo Aggregates|ham|52.1|-12.9|Grange rouge à l'est de Hamlet. Tu peux revendre le butin au box de Brian.||V
+but|Nova Auto Junkyard|ham|-11.7|11.7|Casse à l'est du Boone Speedway.|Code du coffre : 7777.|V
+epa|Avion écrasé|ham|-17.5|65.4|Dans les champs au sud de Hamlet, près du pont vers Key Lento.||V
+but|Sunrise RV Park|grs|24|14|Au nord du lac Cottonmouth.|Code du coffre : 6769.|V
+but|Laboratoire Farm Fix|bel|-52.0|-19.0|À McKittrick Farm, au nord de Belville.|Code du coffre : 2121. Site tenu par un gang.|V
+but|June Warehouse|pog|-3.4|36.3|Entrepôt de Port Gellhorn.|Raid contre Kolt & Associates.|V
+but|Kingpin Bowling|pog|-5.8|56.1|Bowling au sud de Port Gellhorn.|On y trouve aussi le fusil à pompe Gutterball.|V
+but|Plantation M7|tal|16.5|14.3|Près du lac Tallaloko.|Site tenu par un gang.|V
+epa|Boutique de Kenton, Island Dreams|key|32.9|-17.1|Island Dreams Boat Charters, sur la côte est de Key Lento. C'est le point de départ des plongées.|Finis la mission Island Dreams. Kenton t'envoie ensuite les épaves par message, avec des coffres violets sur la carte.|a
+but|Six bouteilles à la mer|sho|31.8|16.9|Sur les plages des Shoeless Keys, à l'ouest de Key Lento.|En bateau ou jet-ski, compte une dizaine de minutes pour les six.|B
+sec|Maison de Jason|key|1.0|-14.8|Trois clins d'œil sur place : le magazine sur Fabien LaRouche (terrasse arrière), un livre de mémoires sur Liberty City et le bateau de Michael dans la cour.||V
+sec|Perroquet bavard|key|-17.0|16.8|Derrière Three Sheets Liquor, à Key Lento. Il mène à une cachette d'argent.||V
+cre|Bigfoot (Skunk Ape)|ham|-32.0|68.3|Sur les chemins de terre du marais, au sud de Hamlet, vers le lac Cottonmouth. Il mange un cerf mort au bord de la route puis s'enfuit dans les bois.|Visible dès le chapitre 1, mais au hasard : repasse si tu ne vois rien. Écoute les grognements.|T
+cre|Rencontre avec un ovni|man|-46|42|Petite route à l'est de Port Gellhorn, près du Starlet Motel, dans le comté de Kelly.|À partir du chapitre 2, seul, vers 2 h du matin. Il n'apparaît pas toutes les nuits. Le rêve qui suit donne le code du laboratoire alien.|s
+cre|Sauvetage d'un alien|spa|-2.5|3.0|Site abandonné de South Point Airfield, au sud de Hamlet.||V
+sec|Chapeau d'Arthur Morgan|pog|-21.7|7.3|Vide-grenier devant une maison bleue décorée de ballons, à Port Gellhorn.|Clin d'œil à Red Dead Redemption 2.|V
+sec|Vercetti Estate|sta|-7.0|18.9|La villa de Tommy Vercetti, sur Starfish Island.|Clin d'œil à Vice City (2002).|V
+sec|Ocean View Hotel|oce|13.4|8.0|Hôtel et bar sur le toit, à Ocean Beach : la première planque de Tommy Vercetti.||V
+sec|Cratère de météorite|kal|36.5|-3.7|Versant est du Mont Kalaga.||V
+sec|Monument de Manifest Canyon|man|14|6|Monument de la Leonidan Supremacy, dans le canyon.||V
+vue|Fresque Compliance Theater|dow|-13.8|8.5|Monte sur le toit du théâtre, sur la plateforme d'antenne sud, et photographie le toit peint plus bas.|Accès par ascenseur ou hélicoptère.|P
+vue|Fresque Extraction Service|dow|-0.1|13.5|Toit d'un immeuble de Downtown. Place-toi sur le symbole rayé, coin nord-ouest, et vise le toit à l'ouest.|Accès par ascenseur.|P
+vue|Fresque Loophole Architecture|roc|1.2|7.7|Toit des Parlor Apartments, au bord rose près du seau de peinture rouge. Vise l'immeuble rond à l'ouest.|Ascenseur dans le hall.|P
+vue|Fresque You Signed the Terms|cro|-1.4|-6.3|Trottoir au sud de l'arrêt Mule City Line de Crosstown.|Attends que la rame peinte soit en gare, sinon la photo ne compte pas.|P
+vue|Fresque Privatized Pains|oce|3.2|-18.7|Trottoir au nord-ouest du bar Effluvia. Vise les arches vertes, violettes et roses du parking, au sud-est.||P
+vue|Mermaid Display|cat|20.5|-21.6|Salle sombre de l'aquarium Vice City Oceanarium, dans une grande vitrine.|Scan WAiNK.|P
+vue|Halloween House|cap|19.0|10.0|Fortuna Street, au sud de Tortoise Lake : la maison au squelette géant sur le toit.|Scan WAiNK.|P
+vue|Christmas House|key|-25.7|28.4|Maison rayée sur pilotis, Laguna Lane, côté baie.|Scan WAiNK.|P
+vue|Lovers Lookout|kal|-53.5|20.7|Arche de branches en forme de cœur, à un belvédère au sud-ouest du parc.|Scan WAiNK.|P
+vue|Spaceship House|amb|-19.1|-23.0|Capsule bricolée sur une maison de briques de Cedar Street, au nord-ouest de la ville.|Scan WAiNK depuis la rue.|P
+vue|Pet Cemetery|gra|23.1|-8.7|Clairière ronde dans les bois, près de la SR-73.|Scan WAiNK.|P
+vue|Thicc Herbie|mar|-3.4|-5.5|Ballon radar blanc de Maroon Key. Vise-le depuis le parking de la rive nord d'Abismo Key.|Peut disparaître après un ouragan.|P
+med|Balcon de Jason|key|-2.8|-11.6|Terrasse de la maison de Jason, à Key Lento.|Chapitre 1 seulement, et on peut la rater : accepte l'invitation de Lucia.|X
+med|Smooth Sand|cap|-116.9|-22.4|Petit banc de sable à l'ouest de Capri.|À faire avec Jason et avec Lucia.|X
+med|Swamp|buc|-25.3|-43.0|Ponton en bois près de la tour de guet, à Buckskin Swamp.|À faire avec Jason et avec Lucia.|X
+med|Worn Stone|eme|-5.2|16.5|Camp Moonflower, au bord de l'Emerald River.|À faire avec Jason et avec Lucia.|X
+med|Red Rocks|man|-12|-8|Là où la voie ferrée croise la route, dans Manifest Canyon.|À faire avec Jason et avec Lucia.|X
+med|Water Wheel|mor|1.3|30.1|Près de la roue à eau d'un ancien moulin à papier, au sud de Moreau.|À faire avec Jason et avec Lucia.|X
+med|Jutting Cliff|kal|-35.1|51.3|Au pied d'une tour qui domine une mine, dans le parc national.|À faire avec Jason et avec Lucia.|X
+med|Waterfall|tal|-23.2|-11.7|Au nord-ouest de Tallaloko, face à une cascade.|À faire avec Jason et avec Lucia.|X
+med|Seaside|wan|61.0|36.3|Avancée rocheuse sur la plage à l'est de Waning Sands.|À faire avec Jason et avec Lucia.|X
+med|Ascent Mountain|kal|0|-8|Cercle de pierres au sommet du Mont Kalaga.|N'apparaît qu'une fois toutes les autres méditations faites.|X
+ani|Crocodile noir|wet|40.1|-27.6|Île au sud-est de Wetman Bay, à l'ouest du lac Cottonmouth.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : SM-69.|M
+cre|Karkinos, crabe géant|wet|5.3|-31.9|Sur la plage d'une petite île de Wetman Bay, à l'ouest du lac Cottonmouth.|Fais d'abord l'avant-poste de Pelican Valley. Prends un bateau et un fusil SM-69. Bret Vogel le rachète.|H
+ani|Ours noir|ham|-17.5|30.6|Limite sud de Hamlet, dans les mares sous le Boone Speedway.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : SM-69.|M
+ani|Panthère de Belpoint|blp|-4.8|-0.4|Belpoint Island, entre la retraite au sud et la cabane au nord.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : SM-69.|M
+ani|Alligator des marais|buc|-5.5|-21.7|Grandes îles au sud du point de méditation de Buckskin Swamp.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : SM-69.|M
+ani|Renard blanc|eme|-6.7|-38.4|Deux petites mares près de Howe Dairy, au nord d'Emerald Springs.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : Hawk & Little Mediator.|M
+ani|Sanglier|hog|-0.2|-23.6|Au nord de la piste, vers l'ancienne station radar, souvent sous un arbre.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : SM-69.|M
+ani|Cerf|gra|-13.6|-22.5|Côte au nord-est de Grayson, à l'embouchure de la rivière.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : SM-69.|M
+ani|Panthère des Frampton|fra|54.8|46.6|Côté sud-est des îles Frampton.|Apparaît rarement.|M
+ani|Coyote|bel|-11.4|-40.7|Fossé à sec au nord de la petite piste d'avion, au nord de Belville.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : Hawk & Little Mediator.|M
+ani|Alligator blanc|lea|23.5|-17.1|Lac du quatrième trou du golf de Leaf Links.|Animal légendaire (Snapmatic). Il n'apparaît qu'après l'indice de Bret Vogel, avec Jason, à partir du chapitre 2. Fusil conseillé : SM-69.|M
+epa|Nuestra Señora del Ocio|key|61.3|-21.8|À l'est de Key Lento, au nord-est de la boutique de Kenton. C'est l'épave de la mission Island Dreams.|10 doublons d'or.|a
+epa|Nuestra Señora de la Noche|key|-17.0|61.8|Au sud-est de la pointe sud de Key Lento.|S'affiche après le message de Kenton. 7 trésors : gemme violette, pipe dragon, saint en ivoire, gantelet, statue serpentine, chandelier et doublon taché.|a
+epa|Nuestra Señora de la Ética Laxa|abi|105.7|8.2|Au large d'Abismo Key, au sud de La Noche.|S'affiche après le message de Kenton. 5 trésors : pendentif, cuillère, calice, tabatière et doublon cabossé.|a
+epa|Urca de Cinco Torres|key|36.6|24.6|Au sud-est de Key Lento, juste à l'est d'une petite île en forme de crochet.|S'affiche après le message de Kenton. 6 trésors : masque, assiette, gant en or, coupe à œil de jade, collier et doublon rouillé.|a
+epa|Nuestra Señora Lujuriosa|key|7.6|40.9|Au sud-est de Key Lento, au sud-ouest de l'île en forme de crochet.|S'affiche après le message de Kenton. 6 trésors : bol, couteau, lama doré, statuette, chope et doublon brillant.|a
+epa|Urca de Santa Sierra|key|35.3|74.0|La plus éloignée, loin à l'est de Key Lento.|S'affiche après le message de Kenton. Elle arrive tard dans la série. 6 trésors : longue-vue, compas, montre, cloche, flasque et doublon usé.|a
+epa|Plongée de Belpoint Strait|blp|32|62|À la pointe sud de Belpoint. Pas d'épave visible, mais c'est profond.|5 trésors : bracelet, lingot, assiette aux oiseaux, poisson doré et Lover's Grail.|p
+epa|Plongée de Bobcat Key|bob|-72.8|4.0|À l'ouest de Bobcat Key. Pas d'épave visible.|6 trésors : astrolabe, sifflet, pirate en céramique, cadran solaire, sablier et boucle de pirate.|p
+epa|Yacht coulé|key|66.0|-15.4|Juste à l'est de la boutique de Kenton.|Matériel de plongée nécessaire.|p
+epa|Voilier naufragé|key|62.7|-48.4|À l'est du nord de Key Lento, en eau peu profonde, dans les coraux.|Facile à atteindre.|p
+epa|Hélicoptère coulé|key|66.0|4.8|Au large de la côte est de Key Lento, derrière un banc de sable, près du cargo.|Matériel de plongée nécessaire.|p
+epa|Cargo au requin (Maritime Disputes)|lbay|0|0|Aussi appelé Gabriella. Dans Leonida Bay, entre Watson Bay et Key Lento. Repère le morceau jaune du cargo qui dépasse de l'eau.|Il coule à la fin de Maritime Disputes, la dernière mission de Kenton (chapitre 3). Coffre de la passerelle : 0521. Un requin garde la cale 21. Sauvegarde avant, on s'y perd et on s'y noie facilement.|q
+epa|Épave du Meerwunder|fea|14.0|12.0|Cargo rouillé couché sur le sable, sur la rive nord d'une des îles Featherstone, au large de la côte ouest de Lummox.|Pas de plongée. Dans une caisse en bois : le lance-grenades Hillinger Boomer. Aussi des flamants et une carte à collectionner.|q
+epa|Yacht échoué de Belpoint|blp|22|41|Yacht couché sur le côté, à la pointe sud de Belpoint, au bord d'un petit lagon.|Pas de plongée : entre par la porte à l'arrière. Code du coffre : 731997.|y
+epa|Yacht Undaunted|bob|-92.8|-1.0|Yacht abandonné en pleine mer, à l'ouest de Bobcat Key, environ 200 m au nord du léviathan.|Un pilote mort y mène : lis d'abord son carnet dans l'avion de Pelican Valley. À bord : de l'argent, trois paquets de cocaïne et un pistolet-mitrailleur caché.|u
+epa|Avion du pilote mort|grs|-29.1|-2.2|Avion de contrebande échoué sur une berge, côté ouest de Pelican Valley, dans les marais.|Il est toujours là. Prends les deux briques de cocaïne et lis le carnet dans le cockpit : il mène au yacht Undaunted.|u
+epa|Bateau en feu et son requin|key|-54.7|-15.1|Au large de Key Lento, surtout dans Gambit Bay et vers les Shoeless Keys. Repère la fumée noire.|Événement au hasard, sans lieu fixe. Trois ou quatre paquets de cocaïne flottent près de l'épave, avec un requin autour. Reste sur ton bateau le plus possible.|h
+epa|Cargo coulé|key|72.5|19.9|Au large de la côte est de Key Lento.|Profond. Matériel de plongée nécessaire.|p
+epa|Sous-marin coulé|key|58.9|74.0|À l'est de Key Lento, près de la station BURG 5. Suis les algues vers le fond.|Un morceau de météorite est dessous. Matériel de plongée nécessaire.|p
+epa|Avion de ligne englouti|key|103.3|43.3|En eau profonde, au sud-est de Key Lento.|Matériel de plongée nécessaire.|g
+epa|Avion de chasse englouti|key|81.8|-31.4|Au large, au nord-est de Key Lento.|Matériel de plongée nécessaire.|g
+epa|Grand voilier naufragé|key|94.0|-19.0|Loin à l'est de Key Lento.|Matériel de plongée nécessaire.|g
+epa|Navire de pêche coulé|key|2.5|71.6|Au sud de Key Lento, entre les épaves de Kenton.|Profond. Matériel de plongée nécessaire.|g
+epa|Jet privé englouti|abi|105.7|37.5|Au sud d'Abismo Key, au sud-est de la ferme de corail.|Matériel de plongée nécessaire.|k
+epa|Galion naufragé|abi|39.8|46.2|Au sud-ouest d'Abismo Key, à environ 720 m au sud-ouest de la ferme de corail, tout en bas de la carte.|Matériel de plongée nécessaire.|k
+epa|Épave des gardiens fantômes|har|16.0|-33.9|Au fond de l'eau, à l'est de la pointe nord-est de Little Hardin Island, au large de Millport.|De nuit, à partir de 22 h. À gagner : le Cursed Knife. Le bateau au ponton contient le matériel de plongée.|l
+bas|IAA Black Site|big|-46.6|-25.8|Trappe au sol dans les bois à l'ouest de Big Pine, clavier sur un arbre à côté. Le Ridgway est dans le hangar.|Trappe : 085355. Salle du fond : 090607. On y trouve aussi le fusil Cold War 556.|v
+bas|Bunker de Freddie|lac|-32.2|-45.8|Enceinte grillagée sur la rive nord-ouest du lac Leonida. L'entrée du tunnel est cachée sous un conteneur orange.|Pas de code. Entrer deux fois débloque les ouragans.|v
+bas|Bunker des îles Frampton|fra|9.3|-2.2|Porte en métal vert dans une colline, sur une île du nord. Les guides ne sont pas d'accord sur l'île exacte.|Code : 3612. Bateau ou hélicoptère. Il n'y a rien à piller, seulement une scène macabre.|v
+bas|Laboratoire alien|spa|6.5|-18.8|Sous South Point Airfield, au sud de Hamlet, à l'ouest de la route, près d'un grand mât radio.|Vois d'abord l'ovni. Le rêve qui suit donne ton code : il change à chaque partie.|d
+bas|Refuge du Mont Kalaga|kal|27.4|33.0|Au sud-est de la montagne. Des marches descendent sous une cabane perchée isolée.|Pas de code. Il est déjà saccagé : il reste une carte à collectionner.|v
+bas|Base aérienne de Mile Zero|mza|-15.4|12.0|La grande base militaire, sur Goose Key : avions de chasse, chars et hélicoptères.|Entrées : la butte au sud-est de la clôture, une grille d'évacuation au sud, ou le port à l'ouest en bateau. Compte 4 à 5 étoiles.|s
+bas|Mill Station Radar Base|wat|11.6|-46.5|Ancienne base radar gardée, au nord de Watson Bay, avec un laboratoire propre à l'intérieur.|Arrive par le nord : benne, échelle derrière le buggy noir, puis trappe du toit. La seringue augmente ta santé max pour toujours, une seule fois.|m
+bas|Station sous-marine BURG 1|mza|-112.0|8.9|À l'ouest de Mile Zero.|Repère la plateforme jaune en surface, puis plonge. Coffre : 80085, avec une météorite.|p
+bas|Station sous-marine BURG 2|har|62.6|-4.8|À l'est de Little Hardin Island.|Repère la plateforme jaune en surface, puis plonge. Météorite à l'intérieur.|p
+bas|Station sous-marine BURG 3|hog|-58.2|-2.3|À l'ouest de Wild Hog Point. Profonde.|Repère la plateforme jaune en surface, puis plonge. Météorite sur le comptoir, près des figurines.|p
+bas|Station sous-marine BURG 4|mza|-3.8|-79.4|Au nord de Mile Zero.|Repère la plateforme jaune en surface, puis plonge. Météorite sur la table.|p
+bas|Station sous-marine BURG 5|key|58.9|59.7|À l'est de Key Lento. Très profonde.|Repère la plateforme jaune en surface, puis plonge. Météorite près de l'ordinateur.|p
+bas|Garage Hellhole|pog|4.2|-48.3|Garage au nord de Port Gellhorn.|À partir du chapitre 2, entre 22 h et 4 h. Monte dans le van et fixe le feu. Le combat donne de la santé max pour toujours.|d
+bas|Cabane Evergreen|tal|-21.7|7.3|Rive ouest du lac Tallaloko. Une pièce rituelle est cachée à l'intérieur.|Code : 7304, après avoir photographié les deux e-mails : Poppers Convenience à Watson Bay et une station BURG. À gagner : le Tallaloko Knife.|s
+bas|Réacteur 2 de Turtle Head|ham|68.0|39.3|Centrale nucléaire de Peregrine Bay, à l'est de Hamlet. Un portail ramène dans le Vice City de 2002.|Entre 19 h et 6 h, après l'énigme des 12 sous-stations. Zone interdite : la police arrive vite.|t
+bas|Garage 1010|sal|-8.1|44.5|Southside Storage, à la pointe sud de Salton.|Photographie d'abord les cinq fresques 1010, puis tape 1010. À gagner : une Grotti Cheetah unique.|s
+bas|Entrepôt du rituel|cap|11.3|-16.9|Entrepôt abandonné près de la voie ferrée, à Capri.|De nuit. Scène d'horreur, sans récompense connue.|s
+epa|Vieille épave|key|103.3|27.4|Au sud-est de Key Lento, près des épaves de Kenton.|Matériel de plongée nécessaire.|g
+epa|Bateau de pêche immergé|key|96.4|20.4|Au large, à l'est de Key Lento.|Profond. Matériel de plongée nécessaire.|g
+cre|Carcasse de Bobcat Key|bob|-8.4|42.0|Au sud de la piste de Bobcat Key.|Des prédateurs rôdent autour : prends le fusil-harpon. Une météorite est à côté.|p
+cre|Carcasse de Capri Sound|cap|-74.1|-1.6|Entre Capri et Belpoint, à environ 5 m de fond.|Des prédateurs rôdent autour : prends le fusil-harpon. Un morceau de météorite est tout près.|g
+cre|Carcasse de Leonida Bay|wat|-36.3|30.4|Au large, au sud-ouest de Watson Bay, à environ 10 m de fond.|Des prédateurs rôdent autour : prends le fusil-harpon. |g
+epa|Ferme de corail|abi|70.1|12.6|Au sud-est d'Abismo Key : des coraux sur des cadres en métal en forme d'arbres, à environ 10 m de fond.|Matériel de plongée nécessaire.|k
+epa|Sculpture du kraken|dal|43.5|46.0|Au large, au sud-est de Dalton Island : des tentacules géants sortent du sable, à environ 20 m de fond.|Une météorite à ramasser. Matériel de plongée nécessaire.|k
+epa|Cercle de statues|hog|-88.8|61.8|Au sud de Wild Hog Point, au large de Port Gellhorn, près des îlots. Dans le jeu : Selfie Circle.|Un morceau de météorite au bord sud. Matériel de plongée nécessaire.|k
+epa|Wagons de tramway|mar|4.7|-67.1|Au nord de Maroon Key : trois wagons coulés, en eau peu profonde.|Matériel de plongée nécessaire.|k
+epa|Hôtel englouti|key|-33.0|23.6|À l'ouest de Key Lento, juste au nord du magasin The Wonder Whale.|Un des plus faciles : très peu de fond.|k
+cre|Pistes de Bigfoot, la quête de Kirk|grs|-11.7|15.2|Pelican Valley, dans les marais entre Watson Bay et Hamlet. Neuf totems en bois sont cachés dans les arbres, il en faut trois.|La nuit pour les rendez-vous avec Kirk. Prends un hydroglisseur ou un bateau.|T
+cre|Avant-poste du crabe mutant|grs|-21.8|5.1|Station de recherche abandonnée de Gullet Marsh, sur une île de Pelican Valley.|Mot de passe : CLEAVES. Coffre : 0072. Hangar à bateaux : 0212. À gagner : le pistolet-mitrailleur Crabshack VF5.|H
+cre|Léviathan|bob|-92.8|24.2|Squelette géant de monstre marin sur le fond, à environ 1 km à l'ouest-sud-ouest de la pointe de sable de Bobcat Key, à 20 m de profondeur.|Dans le jeu, il compte sous le nom Aquatic Bones. Bateau et matériel de plongée. Des joueurs parlent d'un rugissement la nuit, une fois six carcasses trouvées : pas confirmé.|K
+cre|Orque Makenzi|cat|17.0|-18.7|Grand bassin du Vice City Oceanarium, sur Catalan Key.|Une quête permet de la libérer : parle à Rosebud, à la manifestation devant le parc.|L
+cre|Tootsie, la vache qui parle|eme|0.9|-43.0|Entrée de la ferme Howe Dairy, au nord d'Emerald Springs, à l'ouest d'Ambrosia.|Viens vers midi ou en début d'après-midi. Si tu la rends au fermier, tu gagnes 1 000 $. Si tu la libères, tu peux la recroiser avec Kyle.|Y
+cre|Kyle, le colosse rouge|bel|-56.4|-17.5|À l'arrière du laboratoire Farm Fix, au nord de Belville.|Finis la mission de Kyle en le laissant s'échapper, puis attends un à deux jours de jeu. Entre de jour, sans tirer.|D
+cre|Cool Dog, le chien en jet-ski|key|-27.2|-36.8|En pleine mer dans Gambit Bay, au nord-ouest de Key Lento.|Reste coincé loin du bord, sans bateau à côté : un chien à lunettes vient te chercher et t'emmène sur Dog Island.|W
+cre|Tigre du motel|ham|7.4|52.0|Dans une chambre du motel délabré, au sud de Hamlet.|Il est vivant et il attaque. Le fusil Laird 350 est dans la même chambre.|V
+cre|Cachalots|dal|49.3|14.1|Au large, à l'est de Dalton Island.|Il faut un bateau. Des requins nagent aussi en pleine mer.|Z
+act|Griffin Shooting Range|bal|-53.4|-9.8|Stand de tir au nord-ouest de Vice City.||V
+act|Boone Speedway|ham|-24.2|10.3|Circuit au sud-ouest de Hamlet.||V
+act|BMX de Hamlet|ham|4.2|-8.6|Piste de BMX au nord de Hamlet.||V
+act|Gellhorn Raceway|rac|7.3|8.1|Grand circuit au sud de Port Gellhorn.||V
+act|Ambrosia Raceway|amb|-5.8|-56.5|Circuit près du lac Leonida.||V
+act|King Gator Adventure Golf|buc|2.2|11.9|Mini-golf de Buckskin Swamp.||V
+act|Golf de Leaf Links|lea|16.3|-8.4|Parcours complet sur l'île de Leaf Links.||V
+act|Thrillbilly Mud Club|frog|0|0|Courses dans la boue à Frogswater.||V
+act|Motocross de Waning Sands|wan|-18.4|-61.3|Terrain au nord de Waning Sands.||V
+act|VTT du Mont Kalaga|kal|10|2|Descente depuis le sommet.||V
+nat|Tiki Touchdown|key|9.7|-24.4|Centre naturiste au bord de l'eau, à Sailor's Rest Condominiums, à côté du bar The Cheeky Mutineer.||N
+nat|Paradise RV Park Bar|wat|65.2|-17.5|Centre naturiste à l'intérieur des terres. Repère la piscine en forme de cœur, sur l'île entre Watson Bay et Hamlet.||N
+nat|Calique Rooftop Pool Bar|oce|5.2|8.8|Piscine sur le toit du Calique Hotel, où le maillot est facultatif.|Prends l'ascenseur de l'hôtel, puis à gauche au niveau du toit.|N
+nat|Calique Hotel Gym|oce|7.0|13.8|Salle de sport naturiste sur le toit du Calique Hotel.|Prends l'ascenseur de l'hôtel, puis à droite au niveau du toit.|N
+nat|Plage naturiste de South Kelly|sko|-34.8|8.5|Plage juste après le bar Fort Acid, sur la côte au nord de Capri. On y croise des PNJ nus et habillés.|Mets un repère sur Fort Acid, puis continue un peu le long de la plage.|N
+gar|Coastal Auto Care|key|-40.2|44.4|Sunbelt Highway, au sud-ouest de Key Lento. Voitures rétro.|S'ouvre après le message de Joey, au chapitre 1.|P
+gar|Capri Classic|cap|28.1|14.3|Au sud de Tortoise Lake. Muscle cars.||P
+gar|Dirt Merchants|pog|2.1|47.9|Au sud de Port Gellhorn. Motos tout-terrain.||P
+gar|Wasteland Off-Road|pog|-0.4|-33.9|Au nord de Port Gellhorn. Tout-terrain.||P
+gar|Whisler Motorsport|pog|-8.0|-21.7|À Port Gellhorn. Voitures de course.||P
+gar|Euroform Automotive|cub|9.4|3.0|À Little Cuba. Voitures de luxe.||P
+gar|Lowballers Customs|sal|-18.2|-27.1|Entre Balsero et Salton. Lowriders.||P
+gar|Stockyard Speedshop|sto|2.0|-8.9|Au nord de Stockyard. Hot rods.||P
+gar|Vice Vinyl|sto|0.6|7.1|Au sud de Stockyard. Covering et livrées.||P
+gar|Vice Auto Customs|bal|17.7|9.0|Au sud-est de Balsero. Tuning.||P
+gar|Two Wheel Fury|sou|-18.1|-8.2|À l'ouest de Southside. Motos sportives.||P
+gar|Rideout Customs|cro|7.9|8.2|À Crosstown. Donks, jantes et intérieurs.|Édition Ultimate.|P
+gar|One-Eyed Willie's|lac|2.9|-54.9|Au nord du lac Leonida. Tout-terrain.|Édition Ultimate.|P
+gar|Ledford Workshop|gra|13.9|15.1|Près de Grayson. Choppers et motos américaines.||P`;
+SRC.R=['GTA6Info','https://gta6info.com/wiki/Hauners_Ridgway'];SRC.J=['Journal du Geek','https://www.journaldugeek.com/2026/12/19/guide-gta-6-3-vehicules-blindes-qui-seront-parfaits-pour-les-braquages-ou-les-missions-intenses/'];SRC.G=['GTABase','https://www.gtabase.com/fr/gta-6/vehicules/brigade'];SRC.Q=['ESO-UI','https://eso-ui.com/news/gta-6-how-to-get-a-tank/'];SRC.O=['OutputLag','https://outputlag.com/guides/gta-6-safe-garage-codes/'];
+const STEPS={'Hauners Ridgway':["De jour, parle à José Bermúdez au mémorial Friends of Freedom, à l'est de Downtown. Demande-lui ce qui s'est vraiment passé, puis interroge-le sur Russo.","Fouille son appartement sur NW 4th Avenue, à Little Cuba : les plans, la photo de l'île et l'enregistrement.","Va sur Sharktooth Island, au nord de Waning Sands (bateau ou à la nage). Code de la porte : 010317.","Dans le bunker, remets le courant, écoute la bande, puis ouvre le coffre : 2975.","Dans les bois à l'ouest de Big Pine, trouve la trappe au sol. Code sur l'arbre à côté : 085355.","En bas, prends une lampe et remets le courant. Écoute la bande du bureau jusqu'au bout, passe par l'ouverture basse et appuie sur le bouton rouge : le hangar s'ouvre."]};
+SRC.N=['Games.gg','https://games.gg/fr/grand-theft-auto-vi/guides/gta-6-guide-de-tous-les-lieux-et-centres-naturistes/'];
+SRC.a=['Atlas GTA 6','https://atlasgta6.com/treasures'];SRC.g=['Gfinity','https://www.gfinityesports.com/article/gta-6-all-33-underwater-discoveries-locations-guide'];SRC.p=['Push Square','https://www.pushsquare.com/guides/gta-6-underwater-discoveries-locations-and-kentons-treasures'];SRC.v=['Vicecitypedia','https://vicecitypedia.com/en/secrets/bunkers/'];SRC.d=['Duuro Plays','https://duuro.net/blog/gta-6-secret-underground-locations'];SRC.s=['g6map','https://g6map.com/locations/gta-6-secret-locations/'];SRC.l=['GTA Playbook','https://gtaplaybook.com/gta6/answers/haunted-lighthouse/'];SRC.m=['GTAScoop','https://gtascoop.com/guides/gta-6-experimental-drug/'];SRC.t=['Techy','https://www.techy.how/tutorials/gta-6-vice-city-portal'];
+STEPS['Épave des gardiens fantômes']=["Va de nuit au phare St. Lucia, au nord de Little Hardin Island. Deux fantômes se battent en haut : s'ils n'apparaissent pas, éloigne-toi et reviens.","Prends la vieille photo au pied de l'escalier.","Lis le journal dans la maison en pierre, à l'ouest du phare.","Prends le matériel de plongée dans le bateau au ponton et plonge à l'est de la pointe nord-est.","Récupère le Cursed Knife sur le squelette.","Remonte au phare et cherche le bateau fantôme avec tes jumelles."];
+STEPS['Bunker de Freddie']=["Entre une première fois par le tunnel, sous les conteneurs.","Attends le message de Freddie.","Reviens et passe cette fois par le château d'eau pour rejoindre la porte du bunker."];
+STEPS['Réacteur 2 de Turtle Head']=["Allume la télé en haut de la tour radio Badger R&D, à Key Lento.","Actionne le bon interrupteur dans les 12 sous-stations LPL, dans l'ordre et sans voyage rapide ni changement de personnage. L'ordre complet est sur la page source.","Attends le message U-235 REACTOR2 19-06.","Entre 19 h et 6 h, tire le levier à gauche de la grande porte du réacteur 2."];
+SRC.k=['KS Gaming','https://ksgamingmedia.com/gta6/guides/underwater-discoveries/'];SRC.q=['Mappedia','https://mappedia.app/gta6-cargo-ship-wreck/'];SRC.y=['Sortiraparis','https://www.sortiraparis.com/loisirs/gaming/articles/360747-coffre-du-yacht-gta-6-le-code-et-l-emplacement-de-l-epave-de-belpoint'];
+STEPS['Cargo au requin (Maritime Disputes)']=["Termine la mission Maritime Disputes. Elle demande d'avoir fini Island Dreams et fouillé au moins trois sites de Kenton.","Reviens de jour avec le matériel de plongée et cherche le morceau jaune qui dépasse.","Plonge jusqu'à la section D-05 et entre par une des portes latérales.","Descends l'escalier et tourne à gauche : cale 21, avec un lance-roquettes H-AT et de la cocaïne. Méfie-toi du requin.","Rejoins la passerelle et ouvre le coffre de la pièce du fond : 0521."];
+SRC.f=['gta6fg','https://gta6fg.com/loot/'];SRC.u=['MiamiQuests','https://miamiquests.com/guides/smugglers-yacht/'];SRC.h=['Games.gg','https://games.gg/fr/grand-theft-auto-vi/guides/gta-6-bateau-qui-explose-et-requin-comment-r%C3%A9cup%C3%A9rer-la-coca%C3%AFne/'];
+STEPS['Conduits de Mile Zero']=["Viens en bateau par le sud de la base.","Accoste près de la petite clairière et cherche les trois bouches d'égout.","Passe par celle de droite, la seule ouverte.","À la sortie, reste accroupi, hors de vue des soldats.","Va vers l'est pour les chars et les avions."];
+STEPS['Bunker de Sharktooth Island']=["Entre par la porte nord avec le code 010317.","Suis le passage souterrain et tourne à droite pour trouver le tableau électrique.","Remets le courant et reviens sur tes pas.","Prends l'autre direction pour rejoindre le bunker principal.","Ouvre le coffre près du bureau : 2975."];
+STEPS['IAA Black Site']=["Tape 085355 sur le clavier fixé à l'arbre et descends l'échelle.","Longe le mur de gauche jusqu'à la salle du tableau électrique et remets le courant.","Va jusqu'à la salle d'enregistrement.","Cherche une ouverture étroite près de la réserve et passe accroupi.","Dans la salle de contrôle, appuie sur le gros bouton rouge : le hangar militaire s'ouvre.","Appuie sur le second bouton, passe la porte de droite et assieds-toi devant l'écran : l'expérience Project Rumba commence. Sauvegarde avant.","Pendant l'expérience, la salle informatique s'ouvre avec 090607. Sur l'ordinateur : President, Russo, 0612."];
+STEPS['Selkie Hole']=["Prends les bouteilles et la lampe à la cabane.","Descends les marches et plonge dans le bassin bleu.","Entre dans le tunnel, va à gauche et trouve la corde jaune.","Suis-la à contresens des flèches : elles indiquent la sortie.","Au bout de la branche gauche : l'Explorer's Knife.","Pour ressortir, suis les flèches de la corde."];
+STEPS['Tunnel des évadés']=["Entre par la petite porte sur le côté de la grange.","Repère le générateur rouge et suis son câble jusqu'à la trappe.","Descends l'échelle et suis les rails, accroupi, dans le passage inondé.","Au fond, prends le pistolet et la carte du garage à côté du détenu.","La trappe a été clouée : tire dans les planches pour ressortir."];
+STEPS['Bunker de Freddie']=["Avec un bulldozer, pousse le conteneur orange en marche arrière.","Descends l'escalier en béton, puis l'échelle.","Ressors et attends le message de Freddie.","Reviens par un autre chemin pour la seconde visite."];
+STEPS['Yacht Undaunted']=["Trouve l'avion échoué à l'ouest de Pelican Valley et lis le carnet à côté du pilote.","Rejoins Bobcat Key, près de la petite piste d'avion, et trouve un bateau.","Pars plein ouest jusqu'au yacht et monte par l'arrière.","Fouille la cabine pour l'argent, puis le pont supérieur pour les trois paquets."];
+SRC.T=['Techy','https://www.techy.how/tutorials/gta-6-skunk-ape-bigfoot'];SRC.H=['VGC','https://www.videogameschronicle.com/guide/gta-6-giant-karkinos-crab-walkthrough-secret-unique-animal/'];SRC.K=['KeenGamer','https://www.keengamer.com/articles/guides/gta-6-how-to-find-the-leviathan-giant-sea-monster-location/'];SRC.L=['Heist Atlas','https://heistatlas.com/en/database/missions/sisters-of-the-sea/'];SRC.Y=['Rare Thief','https://rarethief.com/gta-vi-tootsie-the-talking-cow-guide/'];SRC.D=['gta6map.city','https://gta6map.city/secrets/kyle-red-hulk-farm-fix-lab-after-his-mission/'];SRC.W=['gta6map.city','https://gta6map.city/secrets/jet-ski-dog/'];SRC.Z=['BoostBase','https://www.boostbasegg.com/gta-6/guides/gta-6-whales-sharks-orcas'];
+STEPS['Bigfoot (Skunk Ape)']=["Prends la route au sud de Hamlet, vers le lac Cottonmouth.","Cherche une créature penchée sur un cerf mort et écoute les grognements.","Suis-la à pied dans le marais jusqu'à une figure en bois accrochée à un arbre.","Approche-toi du totem : ton personnage s'évanouit et une scène se lance.","Pour la suite, trouve une affiche de Kirk : voir « Pistes de Bigfoot »."];
+STEPS['Pistes de Bigfoot, la quête de Kirk']=["Lis l'affiche « Have you seen Skunk Ape » au bar Skeeter's à Hamlet ou au Rusty Anchor à Key Lento, puis appelle Kirk.","Rejoins son repère rose KK la nuit, puis suis-le avec son drone.","Attends son message, puis ouvre la zone de recherche des totems à Pelican Valley.","Inspecte trois totems de près : l'île au sud de Thorpe Adventures, les arbres juste au nord du repère KK et la bande d'arbres au sud de la zone.","À partir du chapitre 2, attends son nouveau message, passe à Lucia et retrouve-le la nuit près du lac Cottonmouth."];
+STEPS['Avant-poste du crabe mutant']=["Remets le courant au boîtier derrière le bâtiment principal, près des casiers à crabes.","Dans l'ordinateur, tape CLEAVES. Le mot est gravé dans le plancher de la chambre.","Lis le journal et sors : le crabe attaque. Repousse-le.","Ouvre le coffre à côté de l'ordinateur : 0072.","Ouvre la porte du hangar au bord de l'eau : 0212."];
+SRC.x=['ExploreGTA6','https://exploregta6.com/locations'];SRC[4]=['Cultured Vultures','https://culturedvultures.com/gta-6-heres-the-secret-entrance-to-mile-zero-air-station/'];SRC[5]=['GTA Rocks','https://gtarocks.com/en/easter-eggs/president-russo'];SRC[6]=['Vice City Tracker, données GTADB.org, CC BY 4.0','https://www.vicecitytracker.com/places/tunnels'];SRC[1]=['GTA Scoop','https://gtascoop.com/guides/gta-6-selkie-hole-cave-diving/'];SRC.z=['RetroBroker','https://retrobroker.com/en-US/us/blog/gta-6-prison-escape-tunnel-guide'];SRC.w=['Power Up Gaming','https://powerupgaming.co.uk/2026/12/27/gta-6-macalister-gold-mine-garage-code-secret-tunnel/'];SRC[2]=['gta6.house','https://gta6.house/guides/gta-6-hidden-locations-secret-places-loot'];SRC[3]=['Mobsters Daily','https://mobstersdaily.com/blogs/articles/gta-6-vice-city-tunnels-guide'];SRC.n=['VicePulse','https://vicepulse.org/gta-6/secrets/hidden-locations'];SRC.o=['Output Lag','https://outputlag.com/guides/gta-6-man-in-the-sewer/'];
+SRC.B=['Rosenberry Rooms','https://www.rosenberryrooms.com/gta-6-all-bottled-notes-locations-guide-6-messages-bottles'];
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const OLD={'Bunker de Sharktooth Island':'sec','Armurerie du Type 9':'arm','Épaves des Permit Keys':'arm','Avion écrasé':'but','Boutique de Kenton, Island Dreams':'but-epaves-de-kenton','Bigfoot (Skunk Ape)':'sec','Karkinos, crabe géant':'ani','Rencontre avec un ovni':'sec',"Sauvetage d'un alien":'sec'};
+const P=D.split('\n').map(l=>{const[c,n,z,dx,dy,w,a,s]=l.split('|'),q=Z[z];const o=OLD[n]||c;return{id:o.includes('-')?o:o+'-'+slug(n),c,n,zone:q[0],cty:q[1],x:q[2]+ +dx,y:q[3]+ +dy,w,a,s}});
+const COL=[['cartes','Cartes à collectionner',480,'Réparties en 18 séries.'],['flamants','Flamants de cocaïne',125,'Dans toute la carte.'],['waink','Scans WAiNK',108,'100 suffisent pour le trophée.'],['montres','Montres de luxe',34,'Surtout dans les repaires de gangs et les coffres.'],['magazines','Magazines et livres',34,'30 suffisent pour les 100 %.'],['meditations','Méditations',18,'15 suffisent pour les 100 %.'],['epaves','Sites de Kenton',8,'Six épaves et deux plongées.'],['sousmarin','Découvertes sous-marines',33,'Épaves, stations BURG, carcasses et curiosités.'],['bouteilles','Bouteilles à la mer',6,'Toutes aux Shoeless Keys.']];
+
+
+/* ---------- miniatures dessinées : silhouette | couleur | accent | motif ---------- */
+const V=`Hauners Ridgway|six|#6f7547|#4a4f30|
+Patriot blindé de l'armée|suv|#7d7a55|#3c3b29|bas
+Emancipator Stallion|muscle|#23212a|#c9c2b4|bande
+Hauners Brigade|swat|#3d4757|#232a35|
+Hauners APC|apc|#6d7048|#4a4c30|
+Vanessa's Growler|n911|#ff7fbd|#fff|
+Gold Rush Tempesta|super|#e8b530|#8a5a00|
+Oubliette Coquette|gt|#b8433f|#f4e6d0|bande
+Cherry Bomb Chino|low|#c4122f|#fff0e0|bas
+Nightlight Schafter|berline|#3a3f8f|#5ff0ff|neon
+Speedy Boomazoom|senior|#e2452f|#ffd23f|
+Bloodbath Phoenix|muscle|#8f1020|#1b1016|flammes
+Tsunami Zorrusso|super|#2277c9|#bdeaff|vagues
+Class Act Comet|n911|#dcd3c0|#7a2f2a|bas
+Dante's Vitello|super|#3f9d45|#ffd93b|bas
+Gilded Dubsta|g|#e8b530|#8a5a00|
+Big Cat Furia|super|#e98c2c|#2b1608|taches
+Andrew Node's Thrax|super|#41506b|#c9d6ea|bas
+Royal Ruby Emerus|super|#a80f35|#ff7a9c|
+Dolce Vita RSX|super|#d92727|#fff0e0|bande
+Bubblegum Growler et Pink Licorice Astron|n911|#ff7fbd|#fff|bas
+Lustrous Toros|suv|#e8b530|#8a5a00|
+Mojito Tempesta|super|#7fd6a0|#f4fff0|bas
+Red Queen Dubsta|g|#c4122f|#1b1016|bas
+Honeycomb Emerus et Lipgloss Vitello|super|#f2b21c|#5a3200|taches
+Pop Art Cypher|coupe|#f7e04b|#e8368f|taches
+Anarchist Dominator|muscle|#2c2a33|#e2333f|bande
+Kinetic Dominator|muscle|#3576e0|#f3f6ff|vagues
+Emilio's Lectro|moto|#d92727|#fff|
+Hornet Growler|n911|#f2c81c|#1b1016|bande
+Chameleon Elegy|sky|#7a45c9|#5fe0c8|bas
+Big Shot Baller-STD|suv|#e9e4da|#d2a02a|bas
+Black Widow Emerus|super|#26232b|#e2333f|toile
+Atlantic Volatus|heli|#22577f|#eaf4ff|
+Booty FCR 1000|moto|#e0a92a|#1b1016|
+Avion de ligne|ligne|#eef2f7|#ff4f86|
+Gunrunner Kamacho|pick|#6d7048|#2f3120|bas
+Thicc Esskey|moto|#5d8a4a|#e9dcc0|
+Mosaic Dibnah|yacht|#f1f4f7|#2ba7b5|
+Spiderweb Coquette|gt|#2d2b36|#f1f1f6|toile
+Driveshaft Hustler|rod|#d2452c|#ffd23f|flammes
+Rudolph Tao|vedette|#a8202c|#f5ead5|
+Avion de chasse|jet|#8d99a6|#4a5560|
+Char Rhino|char|#7b7a4c|#46462b|
+Status RSX|super|#f1f1ef|#d92727|bande
+Voiture de drift préparée|sky|#e6e9ee|#ff4f86|vagues
+Shining Sea Squalo|vedette|#274a9b|#e2333f|
+Yesteryear Boomazoom|senior|#3563b8|#d8343c|
+Petits avions|avion|#f4efe4|#d92727|
+Devil's Rope Gauntlet|muscle|#4b4a52|#c9b48b|toile
+Gold Rope Infernus|super|#e8b530|#8a5a00|bas
+Will O' The Wisp|marais|#7fae8c|#2e4a3a|
+Kyle's Mallard|hydra|#f0c23a|#2b5a7a|
+Hung Carbon RS|moto|#33343c|#e2333f|
+Gold Scarab Windsor et Queen Bee Paragon|lim|#e8b530|#3a2600|bas
+Glamor Caddy|golf|#ff8fc6|#fff|
+Emerald Zombie Bobber|chopper|#168a5c|#e3d3b0|
+Venomous Marshall|monstre|#4a9a3a|#d9f06a|flammes
+Enforcer Coquette|police|#f3f5f8|#1c1e2a|bas
+Seaspray Emerus|super|#38b7b0|#f3fffd|vagues
+Stolen Valor 300-H|avion|#7f8a5c|#f4efe4|
+Black Moth Kamacho|pick|#2b2a31|#a78bd0|bas`.split('\n').reduce((o,l)=>{const[n,...v]=l.split('|');o[n]=v;return o},{});
+/* ---------- dessins des véhicules : formes, reflets, jantes et décor ---------- */
+document.body.insertAdjacentHTML('beforeend',`<svg id="defs" aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="52"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/><stop offset=".55" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+<linearGradient id="gG" gradientUnits="userSpaceOnUse" x1="30" y1="12" x2="62" y2="34"><stop offset="0" stop-color="#8fb4cf"/><stop offset=".45" stop-color="#2c4359"/><stop offset="1" stop-color="#101a28"/></linearGradient>
+<linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcff"/><stop offset=".5" stop-color="#aab1bd"/><stop offset="1" stop-color="#5f6673"/></linearGradient>
+<linearGradient id="kC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b2a7b"/><stop offset=".45" stop-color="#e2518f"/><stop offset=".8" stop-color="#ffb265"/></linearGradient>
+<linearGradient id="kB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9fd0"/><stop offset=".6" stop-color="#ffd9b8"/></linearGradient>
+<linearGradient id="kA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fd6"/><stop offset=".8" stop-color="#d9eefc"/></linearGradient>
+<linearGradient id="kM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8955c"/><stop offset=".8" stop-color="#ffe3a8"/></linearGradient>
+<linearGradient id="kE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37a7b8"/><stop offset="1" stop-color="#0f6480"/></linearGradient>
+<g id="pm"><path d="M0 0Q2-12 1-22" stroke="#2a1838" stroke-width="1.500" fill="none"/><path d="M1-22q-7-5-11 1 6-2 11 0zM1-22q7-6 12 0-7-1-12 1zM1-22q-5 1-7 8 4-5 8-7zM1-22q6 1 7 8-3-5-7-7zM1-22q-3-6-1-9 3 4 2 9z" fill="#2a1838"/></g>
+<g id="wh"><circle r="10" fill="#15111a"/><circle r="9.200" fill="none" stroke="#3b3542" stroke-width=".7"/><circle r="7" fill="#23202a"/><circle r="4.600" fill="#555b66"/><path d="M-6.500 1.500a6.500 6.500 0 01.5-4.500l1.700 1z" fill="#e23b3b"/><g fill="url(#gR)">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M-1.900-6.700L-.9 0H.9L1.900-6.700 .6-6.900 0-2.400-.6-6.900z"/>`).join('')}</g><circle r="6.800" fill="none" stroke="url(#gR)" stroke-width="1.100"/><circle r="1.500" fill="#e9ecf2"/><circle r=".7" fill="#4b515c"/></g>
+<g id="ww"><circle r="10" fill="#15111a"/><circle r="7.800" fill="none" stroke="#f6f1e6" stroke-width="1.800"/><circle r="6.300" fill="url(#gR)"/>${[0,30,60,90,120,150].map(a=>`<path transform="rotate(${a})" d="M0-6V6" stroke="#6b7280" stroke-width=".6"/>`).join('')}<circle r="1.900" fill="#f3f5f9" stroke="#6b7280" stroke-width=".5"/></g>
+<g id="wo"><circle r="9.300" fill="#17131c"/><circle r="9.300" fill="none" stroke="#17131c" stroke-width="2" stroke-dasharray="2.100 1.300"/><circle r="5.800" fill="#3a3642"/><circle r="4.900" fill="url(#gR)"/>${[0,60,120,180,240,300].map(a=>`<circle transform="rotate(${a})" cx="0" cy="-3.200" r="1" fill="#2a2630"/>`).join('')}<circle r="1.300" fill="#2a2630"/></g>
+<g id="wm"><circle r="10" fill="none" stroke="#15111a" stroke-width="3"/><circle r="8.200" fill="none" stroke="url(#gR)" stroke-width="1"/>${[0,30,60,90,120,150].map(a=>`<path transform="rotate(${a})" d="M0-8V8" stroke="#c3c9d3" stroke-width=".5"/>`).join('')}<circle r="3.600" fill="none" stroke="#8d949f" stroke-width="1"/><circle r="1.600" fill="#dfe3ea"/></g>
+<g id="s-ville"><path d="M0 0H120V54H0z" fill="url(#kC)"/><circle cx="86" cy="30" r="15" fill="#ffe08a"/><path d="M70 32H102M70 36H102M70 40H102" stroke="#f58a72" stroke-width="1.300"/><path d="M0 52V30H9V22H18V34H25V17H29V13H33V17H37V38H46V27H55V40H63V33H70V52zM98 52V36H105V24H112V31H120V52z" fill="#3a1d57"/><path d="M3 33h2M3 37h2M12 26h2M12 30h2M28 21h2M32 25h2M28 29h2M49 31h2M49 35h2M108 28h2M108 33h2M116 35h2" stroke="#ffd98a" stroke-width="1"/><use href="#pm" x="14" y="54"/><use href="#pm" transform="translate(110 54) scale(.8)"/><path d="M0 51H120V64H0z" fill="#392a4c"/><path d="M0 51H120V52H0z" fill="#ff9ec0" opacity=".6"/><path d="M4 61H24M40 61H60M76 61H96M112 61H120" stroke="#ffd98a" stroke-width="1" opacity=".7"/></g>
+<g id="s-plage"><path d="M0 0H120V54H0z" fill="url(#kB)"/><circle cx="26" cy="26" r="8" fill="#fff3c4"/><path d="M0 38H120V50H0z" fill="#25aab4"/><path d="M8 42H22M50 41H70M90 44H112" stroke="#c9f7f0" stroke-width=".8"/><path d="M0 47Q30 44 60 47T120 46V54H0z" fill="#ffe2b0"/><use href="#pm" transform="translate(104 52) scale(1.250)"/><use href="#pm" x="92" y="51"/><path d="M0 51H120V64H0z" fill="#6c5d78"/><path d="M0 51H120V52.200H0z" fill="#efe3d3"/></g>
+<g id="s-mer"><path d="M0 0H120V48H0z" fill="url(#kB)"/><circle cx="92" cy="22" r="8" fill="#fff3c4"/><path d="M0 40Q8 34 18 39T34 40z" fill="#3c8a6d"/><use href="#pm" transform="translate(16 38) scale(.6)"/><path d="M0 40H120V64H0z" fill="url(#kE)"/></g>
+<g id="s-air"><path d="M0 0H120V56H0z" fill="url(#kA)"/><g fill="#fff" opacity=".85"><ellipse cx="22" cy="10" rx="13" ry="3.500"/><ellipse cx="30" cy="8" rx="8" ry="3.500"/><ellipse cx="98" cy="16" rx="12" ry="3"/></g><path d="M0 53Q30 49 60 52T120 51V64H0z" fill="#7fae72"/><path d="M0 55H120V64H0z" fill="#5d5868"/><path d="M4 60H20M34 60H50M64 60H80M94 60H110" stroke="#fff" stroke-width="1.100"/></g>
+<g id="s-marais"><path d="M0 0H120V56H0z" fill="url(#kM)"/><path d="M0 46Q6 30 14 38Q22 24 32 36Q42 28 50 40Q62 30 72 39Q84 26 94 37Q106 28 120 40V56H0z" fill="#4d7a4a"/><path d="M0 50Q20 42 44 48T92 47T120 48V64H0z" fill="#35603f"/><path d="M0 53H120V64H0z" fill="#8a6a4d"/><path d="M0 60H120" stroke="#6f5340" stroke-width="1"/></g>
+<g id="s-base"><path d="M0 0H120V54H0z" fill="url(#kM)"/><path d="M6 52V34Q26 16 46 34V52z" fill="#7c8577"/><path d="M12 52V37Q26 25 40 37V52z" fill="#3b4139"/><path d="M58 52V30H60V52zM54 30H64V25H54z" fill="#5b6156"/><path d="M66 46H120M66 42H120" stroke="#77705f" stroke-width=".7"/><path d="M70 40V52M84 40V52M98 40V52M112 40V52" stroke="#77705f" stroke-width="1"/><path d="M0 51H120V64H0z" fill="#a48f6c"/></g>
+</defs></svg>`);
+const wh=(x,r=9,y=49,t='wh')=>`<use href="#${t}" transform="translate(${x} ${y}) scale(${r/10})"/>`;
+const GL='url(#gG)',car=(b,g,x1,x2,r,q={})=>({b,arch:[[x1,r],[x2,r]],o:`<path d="${g}" fill="${GL}"/><path d="${g}" fill="none" stroke="#0d0a12" stroke-width=".7"/>${q.x||''}${q.s?`<path d="${q.s}" fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".6"/>`:''}<path d="${q.f||'M107 36l6 1.500v3l-7-1z'}" fill="#fffbe2"/><path d="${q.f||'M107 36l6 1.500v3l-7-1z'}" fill="none" stroke="#0d0a12" stroke-opacity=".45" stroke-width=".5"/><path d="${q.r||'M5 36h5v2.500H5z'}" fill="#ff3b3b"/>${wh(x1,r,58-r,q.w)}${wh(x2,r,58-r,q.w)}`});
+const SH={
+ super:()=>car('M5 48L5 38Q6 34 13 32L30 28.500Q44 19 59 18.500Q70 18.500 80 26.500Q99 31 111 39Q117 43 116 47L114 50.500H7z','M37 28.500Q47 21.500 59 21Q67 21.500 76 28.500L62 30.500Q48 31 37 28.500z',29,92,9.5,{s:'M50 30.500L47 44Q52 47 72 46.500L76 40 72 29.500M30 28.500Q40 33 62 33.500T110 40',x:'<path d="M31 33L44 32.500 41 41 33 40z" fill="#120d18"/><path d="M98 47L115 45 113 50H96z" fill="#120d18" opacity=".75"/><path d="M2 25.500H21L23 28H3z" fill="#1a1420"/><path d="M9 28L8 33M18 28L19 31" stroke="#1a1420" stroke-width="1.500"/><path d="M73 30l5-1.500 1 2.500-5 .8z" fill="#1a1420"/>',f:'M98 35.500L110 40.500 107 41.500 97 38z',r:'M5 37.500L13 36V38L5 39.500z'}),
+ gt:()=>car('M4 48L5 37Q8 32 20 30.500Q30 29 38 23Q46 18.500 55 19Q64 20 72 28Q96 28.500 110 36Q117 41 116 49L113 50.500H6z','M31 29Q42 21.500 54 21.500Q61 22 68 28.500Q48 31.500 31 29z',28,94,9.5,{s:'M46 30L44 45H66L70 38 67 29M72 28Q90 31 108 38M12 34Q40 36 68 33',x:'<path d="M74 34L84 36 82 42 75 41z" fill="#120d18" opacity=".8"/><path d="M51 21.500L48 30" stroke="#120d18" stroke-width="1.600"/><path d="M8 28.500H22L20 31H9z" fill="#120d18" opacity=".55"/><path d="M66 30l5-1 .5 2.500-5 .5z" fill="#1a1420"/>',f:'M99 32.500L111 37.500 108 39 98 35z',r:'M4.500 36.500h7v3h-7z'}),
+ n911:()=>car('M5 48Q2 39 9 35Q20 31 32 25Q43 18.500 56 18.500Q68 19 79 28.500Q98 30 110 36.500Q116 41 115 49L112 50.500H7z','M33 28.500Q44 21.500 56 21.500Q65 22 73.500 29Q54 31.500 33 28.500z',27,93,9.5,{s:'M52 30.500L50 45H71L75 39 73 29.500M10 38Q40 34 74 33T112 40',x:'<path d="M53 21.500L51.500 30" stroke="#120d18" stroke-width="1.700"/><path d="M4 30.500L22 27 23 28.500 5 33z" fill="#120d18" opacity=".75"/><path d="M70 30.500l5-1 .5 2.500-5 .5z" fill="#1a1420"/><circle cx="106" cy="37.500" r="3.300" fill="#fffbe2" stroke="#120d18" stroke-width=".6"/>',f:'M110 44h4v2h-4z',r:'M4.500 37.500L17 34.500V36.500L4.500 39.500z'}),
+ coupe:()=>car('M4 49V36Q8 31 18 30Q28 29 36 22.500Q44 18 54 18Q66 18.500 78 28.500Q104 29.500 111 35Q116 39 115.500 48L113 50.500H6z','M32 29Q42 21 52 21V29.500zM55 21Q64 21.500 73 29L55 29.500z',28,93,9.5,{s:'M53.500 30L52 46H74L77 38 74 29.500M14 35Q50 34 108 36',x:'<path d="M70 30.500l5-1 .5 2.500-5 .5z" fill="#1a1420"/><path d="M100 46h15v3.500H99z" fill="#120d18" opacity=".7"/>',f:'M102 33.500L112 36.500V39L101 36.500z',r:'M4 36.500h8v3H4z'}),
+ sky:()=>car('M4 49V33.500Q5 31 12 30.500L29 29Q38 19.500 46 19H60Q66 19.500 76 28.500L107 31Q115 32.500 115.500 40V48L113 50.500H6z','M34 28.500Q41 21.500 47 21.500H53V28.500zM56 21.500H60Q65 22 71 28.500H56z',28,93,9.5,{s:'M54.500 29V46H74L77 38 73 29.500M8 36H112',x:'<path d="M2 21H20V23.500H2z" fill="#1a1420"/><path d="M7 23V31M16 23V30.500" stroke="#1a1420" stroke-width="1.600"/><path d="M69 30l5-1 .5 2.500-5 .5z" fill="#1a1420"/><path d="M98 45h17v5H97z" fill="#120d18" opacity=".7"/>',f:'M103 33.500L113 35.500V38.500L102 37z',r:'M4 34.500h4.500a2 2 0 010 4H4z'}),
+ muscle:()=>car('M4 49V34Q5 30.500 12 30L28 28.500Q36 20 44 18.500H60Q66 19 76 28L108 29.500Q116 31 116 38V49L113 50.500H6z','M33 28L42 21H52V28zM55 21H60Q64 21.500 71 28H55z',28,94,10,{s:'M53.500 29V46H74L78 38 74 28.500M6 35H114',x:'<path d="M86 27.700H98L100 29.300H84z" fill="#120d18"/><path d="M5 27.500H22V29.500H5z" fill="#120d18" opacity=".7"/><path d="M36 47.500H86V49.500H36z" fill="#cfd3da"/><path d="M68 29.500l5-1 .5 2.500-5 .5z" fill="#1a1420"/>',f:'M110 33h5.500v4H110z',r:'M4 34h5v5H4z'}),
+ low:()=>car('M2 49V33L6 29.500H36L45 19.500Q46 18.500 48 18.500H68Q70 18.500 71 20L79 29H114L118 33V49z','M42 28.500L48 21.500H55V28.500zM58 21.500H67L73 28.500H58z',25,95,8.2,{w:'ww',s:'M56.500 29.500V47M38 29.500V47H76V29.500',x:'<path d="M3 38H117" stroke="#f3f5f9" stroke-width="1.300"/><path d="M0 46H12V48.500H0zM106 46H120V48.500H106z" fill="#e3e7ee"/>',f:'M112 32h5.500v4H112z',r:'M2 32.500h4v5H2z'}),
+ lim:()=>car('M4 49V34Q6 30 14 29.500L27 28.500Q38 18 48 17H62Q68 17 78 27.500L108 28Q115 29 115.500 35V48L113 50.500H6z','M33 28Q42 20 49 19.500H54V28zM57 19.500H62Q66 20 72.500 28H57z',28,94,10,{s:'M55.500 28.500V46M36 29V46H76L79 38 76 28.500',x:'<path d="M5 33H112" stroke="#eef1f6" stroke-width="1"/><path d="M111 30h5v14h-5z" fill="url(#gR)" stroke="#120d18" stroke-width=".4"/><path d="M112 27.500l2-2.500 1 3z" fill="#eef1f6"/>',f:'M103 32h6.500v3.500H103z',r:'M4 34h4v5H4z'}),
+ berline:()=>car('M4 49V36Q6 31 16 30.500L28 29Q38 18.500 48 18H62Q70 19 80 28.500Q104 29.500 111 34Q115.500 37 115.500 42V48L113 50.500H6z','M34 28.500Q42 21 49 20.500H54V28.500zM57 20.500H62Q68 21 75 28.500H57z',28,94,9.5,{s:'M55.500 29V46M38 29.500V46H76L80 38 77 29M8 35H110',x:'<path d="M72 30l5-1 .5 2.500-5 .5z" fill="#1a1420"/>',f:'M102 32.500L112 35V38L101 36z',r:'M4 35h8v3H4z'}),
+ police:()=>{const c=SH.gt();c.o+='<path d="M49 15.500H61V19H49z" fill="#1a1420"/><path d="M50 14.500h5v3.500h-5z" fill="#ff3b3b"/><path d="M55.500 14.500h5v3.500h-5z" fill="#3c86ff"/><circle cx="58" cy="38" r="3.400" fill="#ffd23f"/><path d="M58 35.500l.9 1.700 1.900.2-1.400 1.300.4 1.900-1.800-1-1.800 1 .4-1.900-1.400-1.300 1.900-.2z" fill="#1c1e2a"/>';return c},
+ suv:()=>car('M6 49V30Q7 26 11 25L17 15.500Q19 13.500 23 13.500H66Q71 14 75 17.500L86 27L107 29.500Q114 31 114.500 38V49L112 51H8z','M18 25L22.500 17H38V25.500zM41 17H57V25.500H41zM60 17H66Q69 17 72 19.500L79 26H60z',30,94,10.3,{s:'M39.500 27V46M58.500 27V46H78L83 38 80 28M8 32H110',x:'<path d="M24 11.500H64" stroke="#1a1420" stroke-width="1.500"/><path d="M77 28l5-1 .5 3-5 .5z" fill="#1a1420"/><path d="M42 48.500H82V50.500H42z" fill="#1a1420"/>',f:'M103 31.500L113 34V37L102 35.500z',r:'M6 29.500h4v7H6z'}),
+ g:()=>car('M8 50V14Q8 12 10 12H74L80 26H111Q114 26 114 29V50z','M13 16H32V25H13zM36 16H52V25H36zM56 16H71L75.500 25H56z',29,95,10.3,{s:'M34 14V46M54 14V46H78V26M8 31H114',x:'<path d="M3 20h5v14H3z" fill="#1a1420"/><path d="M3.500 21h3v12h-3z" fill="url(#gR)"/><path d="M14 10H72" stroke="#1a1420" stroke-width="1.500"/><path d="M41 48.500H82V51H41z" fill="#1a1420"/><path d="M76 26.500l5-.5v3.500h-5z" fill="#1a1420"/>',f:'M108 29h6v6h-6z',r:'M8 38h4v5H8z'}),
+ pick:()=>car('M5 46V28H40L44 14Q45 12.500 47 12.500H68Q70 12.500 71 14L79 27H109Q114 28 114 33V46z','M47 26V16H57V26zM60 16H67L74 26H60z',28,94,12,{w:'wo',s:'M58.500 27V44H76M42 28V44M6 33H112',x:'<path d="M40 28L34 14H44" fill="none" stroke="#1a1420" stroke-width="2.200"/><path d="M46 10h18v2.500H46z" fill="#1a1420"/><path d="M48 9.500h3v2h-3zM54 9.500h3v2h-3zM60 9.500h3v2h-3z" fill="#fff3b0"/><path d="M107 40h11v5h-11z" fill="#1a1420"/>',f:'M107 30h6v4h-6z',r:'M5 30h3.500v6H5z'}),
+ rod:()=>car('M12 47V24Q13 15 24 15H48Q54 15 54 25V34H100L108 38V47z','M19 29V20.500H31V29zM35 20.500H47V29H35z',26,98,11.2,{w:'ww',s:'M33 30V45M54 34V46',x:'<path d="M62 27H94V34H62z" fill="#3a3642"/><path d="M65 23h5v5h-5zM73 23h5v5h-5zM81 23h5v5h-5z" fill="url(#gR)"/><path d="M62 38Q78 46 94 40" stroke="#dfe3ea" stroke-width="2" fill="none"/>',f:'M100 28a3.500 3.500 0 107 0 3.500 3.500 0 10-7 0z',r:'M10 38h4v4h-4z'}),
+ monstre:()=>({b:'M12 31V19H40L46 7H68L80 18H106L110 31z',o:`<path d="M49 18L53 10.500H58V18zM61 10.500H66L73 18H61z" fill="${GL}"/><path d="M104 21h6v4h-6z" fill="#fffbe2"/><path d="M26 33L94 40M94 33L26 40M20 33H102" stroke="#aab1bd" stroke-width="2.400"/><path d="M30 31L26 42M90 31L94 42" stroke="#ffd23f" stroke-width="2.400"/>${wh(26,16.500,42,'wo')}${wh(94,16.500,42,'wo')}`}),
+ golf:()=>({b:'M22 47V34H52V43H72L78 28H88L96 47z',o:`<path d="M26 14V34M80 14L86 30" stroke="#e8e8ee" stroke-width="2"/><path d="M19 9.500H89Q91 12 89 14H19z" fill="#fff4ec"/><path d="M19 12.500H89V14.500H19z" fill="ACC" opacity=".5"/><path d="M30 20h5v14h-5zM30 32h18v3.500H30z" fill="#fff4ec"/><path d="M70 28l6-6" stroke="#1a1420" stroke-width="2"/><circle cx="90" cy="35" r="2.300" fill="#fffbe2"/>${wh(34,8,50)}${wh(86,8,50)}`}),
+ senior:()=>({b:'M28 45Q28 36 40 36H52V43H74L82 24H90L92 47H28z',o:`<path d="M34 14Q40 12 42 18L45 32H58V36H38z" fill="ACC"/><path d="M34 14Q40 12 42 18L45 32H58V36H38z" fill="url(#gS)"/><path d="M80 14L86 28M74 13H84" stroke="#cfd3da" stroke-width="2.600" fill="none"/><path d="M76 25h14v9H76z" fill="#7a624c"/><path d="M76 28h14M76 31h14M80 25v9M85 25v9" stroke="#4c3a2c" stroke-width=".7"/><circle cx="91" cy="38" r="2.200" fill="#fffbe2"/>${wh(38,8,50)}${wh(88,8,50)}`}),
+ moto:()=>({b:'M20 27L46 30L56 20Q70 17 78 24L90 27L82 37L68 46H44L38 34z',o:`<path d="M96 46L82 20M75 17.500H86" stroke="#cfd3da" stroke-width="3" fill="none"/><path d="M20 25L46 28.500V24.500z" fill="#17121c"/><path d="M76 22Q82 16 86 25L84 28z" fill="${GL}"/><path d="M46 41H72L68 50H48z" fill="url(#gR)"/><path d="M50 43h16M50 45.500h15M51 48h13" stroke="#3a3642" stroke-width=".9"/><path d="M26 48L50 41" stroke="#8d939c" stroke-width="3"/><path d="M24 40L48 48" stroke="#dfe3ea" stroke-width="2.600"/><path d="M86 27l5 .5-4 5z" fill="#fffbe2"/>${wh(26,11,47,'wm')}${wh(95,11,47,'wm')}<path d="M85 40Q95 32 105 42" fill="none" stroke="ACC" stroke-width="2.500"/>`}),
+ chopper:()=>({b:'M44 28Q56 18 68 26L70 32H46zM12 36Q18 28 34 32L28 38z',o:`<path d="M102 47L72 20Q70 10 60 11" stroke="#dfe3ea" stroke-width="2.800" fill="none"/><path d="M26 30Q36 36 46 30V34Q34 40 26 34z" fill="#17121c"/><path d="M42 34H66L62 48H46z" fill="url(#gR)"/><path d="M45 37h19M46 40h17M46 43h16" stroke="#3a3642" stroke-width="1"/><path d="M14 47H60M16 50.500H60" stroke="#dfe3ea" stroke-width="2"/><circle cx="76" cy="23" r="3" fill="#fffbe2" stroke="#dfe3ea"/>${wh(24,11.500,46,'wm')}${wh(102,11,47,'wm')}`}),
+ heli:()=>({b:'M50 24Q80 16 94 28Q104 36 96 42Q80 48 54 44L46 34L10 28V24z',o:`<path d="M78 24Q90 25 98 35H78z" fill="${GL}"/><path d="M56 27h18v8H56z" fill="${GL}"/><path d="M50 38H100" stroke="ACC" stroke-width="2"/><path d="M16 11.500H124" stroke="#2a2333" stroke-width="1.600"/><path d="M66 12h8v8h-8z" fill="#2a2333"/><circle cx="11" cy="25" r="8" fill="#2a2333" opacity=".25"/><path d="M5 19l12 12M17 19L5 31" stroke="#2a2333" stroke-width="1.300"/><path d="M50 54H98M62 45v9M84 45v9" stroke="#8d939c" stroke-width="2.200" fill="none"/>`}),
+ ligne:()=>({b:'M6 36L4 14H14L26 30H94Q110 32 114 38Q108 44 94 45H22z',o:`<path d="M4 14H14L26 30H18z" fill="ACC"/><path d="M34 35H92" stroke="#26394d" stroke-width="2.200" stroke-dasharray="1.800 1.800"/><path d="M99 33.500l8 2.500h-8z" fill="${GL}"/><path d="M20 40H108" stroke="ACC" stroke-width="1.200"/><path d="M52 41H70L46 57H37z" fill="#b9c2cd"/><path d="M57 46h13q2 3 0 6H57z" fill="#e9edf2"/><path d="M68 46q3 3 0 6z" fill="#2a2333"/><path d="M28 33v6M96 34v7" stroke="#8d99a6" stroke-width=".7"/>`}),
+ jet:()=>({b:'M6 38L4 18H12L28 32L62 30Q72 22 82 28L116 38L84 43H16z',o:`<path d="M64 30Q72 23.500 81 29L86 32z" fill="${GL}"/><path d="M34 38H70L30 54H22z" fill="ACC"/><path d="M34 38H70L30 54H22z" fill="url(#gS)"/><path d="M0 36.500L6 35V42L0 40.500z" fill="#ff9a3d"/><path d="M2 38h4v1.800H2z" fill="#fff3b0"/><path d="M50 45h16l4 1.300-4 1.300H50z" fill="#e8ebef"/><circle cx="20" cy="30" r="2.600" fill="#fff" opacity=".7"/><path d="M40 33H100" stroke="#000" stroke-opacity=".25" stroke-width=".6"/>`}),
+ avion:()=>({b:'M8 34L4 18H14L24 30L48 28L56 20H74L84 28H102L104 42H60z',o:`<path d="M54 28L59 23H66V28zM68 23H72L78 28H68z" fill="${GL}"/><path d="M40 15.500H88Q90 18 88 19.500H40z" fill="ACC"/><path d="M58 20L62 40M74 20L70 40" stroke="#dfe3ea" stroke-width="1"/><path d="M108 20V50" stroke="#2a2333" stroke-width="1.500"/><path d="M103 32q6 0 6 3t-6 3z" fill="ACC"/><path d="M66 41l-4 8M94 41v8" stroke="#8d939c" stroke-width="2.200"/>${wh(62,4.500,53.500)}${wh(94,4.500,53.500)}`}),
+ hydra:()=>({b:'M6 30L2 12H14L26 28H76Q100 28 104 36Q96 46 76 47H50z',o:`<path d="M74 29Q84 29 90 34H74z" fill="${GL}"/><path d="M52 31h6v4h-6zM62 31h6v4h-6z" fill="${GL}"/><path d="M34 14H90Q92 17 90 18.500H34z" fill="ACC"/><path d="M58 18v11M68 18v11" stroke="#8d939c" stroke-width="2"/><path d="M74 16h9v5h-9z" fill="#2a2333"/><path d="M84 9V27" stroke="#2a2333" stroke-width="1.500"/><path d="M0 50Q15 45 30 50T60 50T90 50T120 50V64H0z" fill="url(#kE)"/><path d="M0 50Q15 45 30 50T60 50T90 50T120 50" stroke="#e6fffb" stroke-width="1.200" fill="none"/>`}),
+ yacht:()=>({b:'M4 38H116Q108 52 98 54H14z',o:`<path d="M20 28H88L98 38H18z" fill="#eef2f5"/><path d="M34 18H70L80 28H32z" fill="#fff"/><path d="M26 30.500H87l4 4H25zM40 20.500H69l4 4H38z" fill="${GL}"/><path d="M50 18V10H56" stroke="#8d939c" stroke-width="1.300" fill="none"/><path d="M8 42H113" stroke="ACC" stroke-width="3.400" stroke-dasharray="5 2"/><path d="M0 52Q15 47 30 52T60 52T90 52T120 52V64H0z" fill="url(#kE)"/><path d="M0 52Q15 47 30 52T60 52T90 52T120 52" stroke="#e6fffb" stroke-width="1.200" fill="none"/>`}),
+ vedette:()=>({b:'M4 34L60 32L118 28Q106 50 92 52H10z',o:`<path d="M50 32L60 23.500H66L62 32z" fill="${GL}"/><path d="M22 28h20v5H22z" fill="#f5ead5"/><path d="M8 41L108 36" stroke="ACC" stroke-width="3"/><path d="M8 44L103 40" stroke="#fff" stroke-opacity=".6" stroke-width="1"/><path d="M0 51Q15 46 30 51T60 51T90 51T120 51V64H0z" fill="url(#kE)"/><path d="M0 51Q15 46 30 51T60 51T90 51T120 51" stroke="#e6fffb" stroke-width="1.200" fill="none"/>`}),
+ marais:()=>({b:'M14 42H102L112 36L106 52H16z',o:`<circle cx="28" cy="24" r="17" fill="#2a2333" fill-opacity=".18" stroke="#dfe3ea" stroke-width="1.800"/><path d="M28 7V41M11 24H45M16 12L40 36M40 12L16 36" stroke="#dfe3ea" stroke-width=".6"/><path d="M24 10L32 38" stroke="#2a2333" stroke-width="2.400"/><path d="M36 28h14v13H36z" fill="#3a3642"/><path d="M38 31h10M38 34h10M38 37h10" stroke="#8d939c" stroke-width=".9"/><path d="M56 16h5v14h13v11H56z" fill="ACC"/><path d="M0 52Q15 47 30 52T60 52T90 52T120 52V64H0z" fill="#3d7f78"/><path d="M0 52Q15 47 30 52T60 52T90 52T120 52" stroke="#d8f5e4" stroke-width="1.100" fill="none"/>`}),
+ six:()=>({b:'M6 34L16 24H92L112 32L108 45H12z',o:`<path d="M40 13H70L76 24H36z" fill="ACC"/><path d="M40 13H70L76 24H36z" fill="url(#gS)"/><path d="M72 16H108V18.800H74z" fill="#2a2d20"/><path d="M92 26.500h9l6 4H92z" fill="${GL}"/><path d="M20 28h14v6H20zM40 28h14v6H40z" fill="none" stroke="#000" stroke-opacity=".35"/><path d="M107 34h4v3h-4z" fill="#fffbe2"/>${wh(24,10.500,47.500,'wo')}${wh(50,10.500,47.500,'wo')}${wh(94,10.500,47.500,'wo')}`}),
+ apc:()=>({b:'M4 36L14 24H88L116 34L108 46H10z',o:`<path d="M44 14H64L70 24H40z" fill="ACC"/><path d="M44 14H64L70 24H40z" fill="url(#gS)"/><path d="M66 16.500H100V19H68z" fill="#2a2d20"/><path d="M90 27l12 4.300H88z" fill="${GL}"/><path d="M16 28h12v6H16zM34 28h12v6H34zM52 28h12v6H52z" fill="none" stroke="#000" stroke-opacity=".35"/>${[20,44,68,92].map(x=>wh(x,9,48.500,'wo')).join('')}`}),
+ swat:()=>({b:'M4 47V14H70V18H88L98 30H114L116 47z',o:`<path d="M72 21H86L94 31H72z" fill="${GL}"/><path d="M14 20h12v7H14zM32 20h12v7H32zM50 20h12v7H50z" fill="${GL}"/><path d="M4 35H112V38H4z" fill="ACC"/><text x="16" y="34" font-family="Barlow,sans-serif" font-weight="700" font-size="7" fill="#fff" letter-spacing="1.500">SWAT</text><path d="M60 11h5v3h-5z" fill="#ff3b3b"/><path d="M65.500 11h5v3h-5z" fill="#3c86ff"/><path d="M110 33h5v4h-5z" fill="#fffbe2"/>${wh(22,10.500,47.500,'wo')}${wh(45,10.500,47.500,'wo')}${wh(97,10.500,47.500,'wo')}`}),
+ char:()=>({b:'M8 40L14 28H36L42 16H74L80 28H106L112 40z',o:`<path d="M74 19.500H116V23H76z" fill="ACC"/><path d="M112 18.500h6v5.500h-6z" fill="#2a2d20"/><path d="M50 12h12v4H50z" fill="ACC"/><path d="M16 32H104" stroke="#000" stroke-opacity=".3" stroke-width=".8"/><rect x="4" y="38" width="112" height="20" rx="10" fill="#2a2d20"/><rect x="5" y="39" width="110" height="18" rx="9" fill="none" stroke="#555a40" stroke-width="1.800" stroke-dasharray="3 1.500"/>${[17,34,51,68,85,102].map(x=>wh(x,6.500,48.500,'wo')).join('')}`})};
+const PT={bande:'<path d="M0 34H120V38H0z"/><path d="M0 41H120V42.500H0z"/>',bas:'<path d="M0 41H120V64H0z"/>',flammes:'<path d="M120 30L84 32L96 36L70 38L86 41L60 46L120 50z"/>',vagues:'<path d="M0 46Q20 28 42 40T84 36T120 34V50H0z"/>',taches:[[20,39],[36,36],[50,42],[62,36],[76,41],[88,36],[102,41],[52,26]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.200"/>`).join(''),toile:'<path d="M112 30L50 46M112 30L64 50M112 30L42 36M92 32Q90 38 95 42M78 33Q74 41 84 47M62 34Q58 43 72 50" fill="none" stroke="ACC" stroke-width="1.500"/>',neon:'<path d="M0 47H120V50H0z"/>'};
+const T={sup:['Supercars',['super']],spo:['Sportives et berlines',['coupe','berline','police','gt','n911','sky','lim']],mus:['Muscle cars et rétro',['muscle','low','rod']],suv:['SUV et 4x4',['suv','g','pick','monstre']],bli:['Blindés et militaires',['char','six','apc','swat']],mot:['Motos',['moto','chopper']],air:['Avions et hélicos',['heli','ligne','jet','avion','hydra']],eau:['Bateaux',['yacht','vedette','marais']],ins:['Insolites',['senior','golf']]};
+const ARM=new Set(["Patriot blindé de l'armée",'Emancipator Stallion',"Devil's Rope Gauntlet",'Gunrunner Kamacho']);
+const TY={};for(const n in V)TY[n]=ARM.has(n)?'bli':Object.keys(T).find(t=>T[t][1].includes(V[n][0]));
+const NOREG=new Set(['Hauners Ridgway',"Patriot blindé de l'armée",'Hauners Brigade','Hauners APC','Char Rhino','Avion de chasse','Avion de ligne','Atlantic Volatus']);
+let vid=0;
+const SC={yacht:'mer',vedette:'mer',hydra:'mer',marais:'marais',monstre:'marais',pick:'marais',chopper:'marais',heli:'air',ligne:'air',jet:'air',avion:'air',char:'base',six:'base',apc:'base',swat:'ville',golf:'plage',senior:'plage'};
+const thumb=p=>{const v=V[p.n];if(!v)return'';const[t,c,a,m]=v,q=SH[t](),i='cv'+vid++,sc=SC[t]||([...p.n].reduce((s,x)=>s+x.charCodeAt(0),0)%2?'ville':'plage');return `<svg class="th" viewBox="0 0 120 64" aria-hidden="true"><use href="#s-${sc}"/>${/mer|marais/.test(sc)&&/yacht|vedette|hydra|marais/.test(t)?'':'<ellipse cx="60" cy="58" rx="55" ry="2.600" fill="#150c1f" opacity=".55"/>'}<clipPath id="${i}"><path d="${q.b}"/></clipPath><path d="${q.b}" fill="${c}"/><g clip-path="url(#${i})">${m?`<g fill="${a}">${PT[m]}</g>`:''}<path d="M0 0H120V64H0z" fill="url(#gS)"/><path d="M0 33Q60 29.500 120 35V36Q60 31.500 0 34.500z" fill="#fff" opacity=".4"/>${(q.arch||[]).map(([x,r])=>`<circle cx="${x}" cy="${58-r}" r="${r+1.6}" fill="#0f0b14"/>`).join('')}</g><path d="${q.b}" fill="none" stroke="#140c1c" stroke-opacity=".55" stroke-width=".7"/>${q.o}</svg>`.replaceAll('ACC',a)};
+
+/* ---------- sauvegarde : navigateur + base privée ---------- */
+/* WEB : page GitHub, sans compte Claude ; tout reste sur l'appareil */
+const WEB=!window.claude,VER=+document.querySelector('meta[name=carnet-version]').content;
+let S={},dirty={},db=null,uid=null,ready=false;
+try{S=JSON.parse(localStorage.leonida||'{}');dirty=JSON.parse(localStorage.leonidaDirty||'{}')}catch{}
+const keep=()=>{try{localStorage.leonida=JSON.stringify(S);localStorage.leonidaDirty=JSON.stringify(dirty)}catch{}};
+const busy={};
+async function push(id){
+ if(WEB||!ready||busy[id]||!dirty[id])return;busy[id]=1;const v=dirty[id];
+ try{await db.doc('data/users/'+uid+'/'+id).set(JSON.parse(JSON.stringify(S[id])));if(dirty[id]===v)delete dirty[id];keep()}catch{setTimeout(()=>push(id),15000);busy[id]=0;return}
+ busy[id]=0;if(dirty[id])push(id)}
+const timers={};
+function save(id,p){S[id]={...S[id],...p,k:id};if(WEB){keep();return}dirty[id]=Date.now()+Math.random();keep();clearTimeout(timers[id]);timers[id]=setTimeout(()=>push(id),500)}
+(async()=>{try{
+ const u=await window.claude?.use('user');uid=u&&await u.id();db=uid&&await window.claude.use('db');if(!db)return;
+ db.collection('data/users/'+uid).onSnapshot(s=>{
+  let ch=false;s.docs.forEach(d=>{const v=d.data();if(v&&v.k&&!dirty[v.k]&&JSON.stringify(v)!==JSON.stringify(S[v.k])){S[v.k]={...v};ch=true}});
+  if(!s.metadata?.fromCache&&!ready){ready=true;Object.keys(dirty).forEach(push)}
+  if(ch){keep();refresh()}},()=>{})
+}catch{}})();
+
+const st=id=>S[id]||{};
+const mine=()=>Object.keys(S).filter(k=>S[k].custom&&!S[k].del).map(k=>{const m=S[k].custom,z=near(m.x,m.y);return{id:k,c:'moi',n:m.n,x:m.x,y:m.y,w:m.w,u:m.u,a:'',zone:z[0],cty:z[1]}});
+const near=(x,y)=>Object.values(Z).reduce((a,b)=>Math.hypot(b[2]-x,b[3]-y)<Math.hypot(a[2]-x,a[3]-y)?b:a);
+const all=()=>[...P.map(p=>{const m=st(p.id).pos;return Array.isArray(m)?{...p,x:+m[0]||p.x,y:+m[1]||p.y}:p}),...mine()];
+/* les 33 découvertes sous-marines du jeu, toutes catégories confondues */
+const DEC=new Set(["Station sous-marine BURG 1", "Station sous-marine BURG 2", "Station sous-marine BURG 3", "Station sous-marine BURG 4", "Station sous-marine BURG 5", "Nuestra Señora del Ocio", "Nuestra Señora de la Noche", "Nuestra Señora de la Ética Laxa", "Urca de Cinco Torres", "Nuestra Señora Lujuriosa", "Urca de Santa Sierra", "Léviathan", "Carcasse de Bobcat Key", "Carcasse de Capri Sound", "Carcasse de Leonida Bay", "Ferme de corail", "Sculpture du kraken", "Cercle de statues", "Wagons de tramway", "Hôtel englouti", "Jet privé englouti", "Cargo coulé", "Vieille épave", "Voilier naufragé", "Bateau de pêche immergé", "Avion de chasse englouti", "Navire de pêche coulé", "Hélicoptère coulé", "Avion de ligne englouti", "Yacht coulé", "Galion naufragé", "Grand voilier naufragé", "Sous-marin coulé"]);
+const isC=(p,c)=>c==='dec'?DEC.has(p.n):p.c===c;
+let off=new Set(),vt='',query='';
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const shown=()=>{const q=norm(query.trim()).split(/\s+/).filter(Boolean);return all().filter(p=>(!off.size||off.has(p.c)||(off.has('dec')&&DEC.has(p.n)))&&(!vt||p.c!=='veh'||TY[p.n]===vt)&&q.every(w=>norm(p.n+' '+p.zone+' '+p.cty+' '+p.w+' '+C[p.c][0]+' '+(p.c==='veh'?T[TY[p.n]][0]:'')).includes(w)))};
+
+/* ---------- niveau souterrain ---------- */
+const UND=new Set(['Bunker de Sharktooth Island','Armurerie du Type 9','IAA Black Site','Bunker de Freddie','Bunker des îles Frampton','Laboratoire alien','Refuge du Mont Kalaga','Station sous-marine BURG 1','Station sous-marine BURG 2','Station sous-marine BURG 3','Station sous-marine BURG 4','Station sous-marine BURG 5']);
+const isU=p=>p.c==='sou'||UND.has(p.n)||!!p.u;
+let lvl=0;try{lvl=Math.min(1,Math.max(0,+localStorage.leonidaNiv||0))}catch{}
+const vis=()=>lvl<.5?shown():shown().filter(isU);
+/* tracés simplifiés, en coordonnées du jeu (G) ou de la carte : type, approximatif, points */
+const G=(x,y)=>[.124232837*x-624.411593,1595.36098-.125589925*y];
+const TUN=[['#58cfe0',0,[G(7827,9138),G(7812,9140),G(7797,9138)]],['#58cfe0',1,[G(7827,9138),G(7842,9164),G(7869,9180),G(7908,9166),G(7936,9138)]],
+ ['#d9a066',0,[G(7604,8846),G(7604,8792)]],['#d9a066',1,[G(8058,11665),G(8096,11690),G(8125,11732)]],
+ ['#cfd3da',0,[G(7236,6998),G(7243,7007),G(7253,7017)]],['#cfd3da',0,[G(7243,7007),G(7243,6978)]],
+ ['#cfd3da',1,[[173,1074],[173.5,1070],[174.5,1066.5]]],
+ ['#cfd3da',1,[[647,606],[651,634],[655,662]]],
+ ['#b9a6d9',0,[[283, 231],[284.4, 248.5]]],
+ ['#b9a6d9',0,[[282.4, 206.7],[274.8, 214.6]]],
+ ['#b9a6d9',0,[[299, 190],[316.9, 181.2]]],
+ ['#b9a6d9',0,[[332.7, 176.7],[338.4, 171.3]]],
+ ['#b9a6d9',0,[[369.6, 156],[374.2, 156.2]]],
+ ['#b9a6d9',1,[[424.5, 177.5],[435.3, 169.2]]],
+ ['#cfd3da',0,[[469.6, 215],[469, 240.3]]],
+ ['#b9a6d9',1,[[600.6, 251],[602.8, 283]]],
+ ['#b9a6d9',0,[[292.3, 294.1],[299.8, 292.8]]],
+ ['#b9a6d9',0,[[319.1, 308.2],[323.2, 312.9]]],
+ ['#cfd3da',0,[[322.3, 299.1],[330.7, 290.9]]],
+ ['#cfd3da',0,[[285.7, 458.4],[284.5, 463.8]]]];
+/* piste du président : lien d'histoire entre les lieux, pas une galerie */
+const PISTE=[[606,629.3],[554,602],G(10155,10445),G(7243,7000)];
+/* salles : x, y, rayon, couleur, nom */
+const ROOM=[[...G(7797,9138),.9,'#58cfe0','Météorite'],[...G(7812,9140),.7,'#58cfe0',"Explorer's Knife"],[...G(7869,9180),1.6,'#58cfe0','Grande salle inondée'],[...G(7604,8792),.9,'#d9a066','Pistolet et carte'],[...G(8125,11732),1.2,'#d9a066','Fond du puits'],[...G(7253,7017),.9,'#cfd3da','Salle hypnotique'],[...G(7243,6978),1.6,'#cfd3da','Hangar du Ridgway']];
+/* entrées connues : x, y, nom */
+const ENT=[[...G(7827,9138),'Bassin bleu'],[...G(7936,9138),'Autre bassin'],[...G(7604,8846),'Grange, trappe'],[...G(8058,11665),'Tunnel routier'],[...G(7236,6998),'Trappe'],[173,1074,'Grille de droite'],[174.5,1066.5,'Sortie dans la base'],[647,606,'Waxman Island'],[655,662,'Entrée du port'],[283,231,'Entrée'],[284.4,248.5,'Entrée'],[282.4,206.7,'Entrée'],[274.8,214.6,'Entrée'],[299,190,'Entrée'],[316.9,181.2,'Entrée'],[332.7,176.7,'Entrée'],[338.4,171.3,'Entrée'],[369.6,156,'Entrée'],[374.2,156.2,'Entrée'],[424.5,177.5,'Entrée'],[469.6,215,'Entrée'],[469,240.3,'Entrée'],[600.6,251,'Entrée'],[292.3,294.1,'Entrée'],[299.8,292.8,'Entrée'],[319.1,308.2,'Entrée'],[323.2,312.9,'Entrée'],[322.3,299.1,'Entrée'],[330.7,290.9,'Entrée'],[285.7,458.4,'Entrée'],[284.5,463.8,'Entrée']];
+
+const smooth=t=>{const p=t.split(' ').map(a=>a.split(',').map(Number)),n=p.length,at=i=>p[(i+n)%n],r=v=>v.toFixed(1);let d='M'+p[0];for(let i=0;i<n;i++){const a=at(i-1),b=at(i),c=at(i+1),e=at(i+2);d+=`C${r(b[0]+(c[0]-a[0])/7)} ${r(b[1]+(c[1]-a[1])/7)} ${r(c[0]-(e[0]-b[0])/7)} ${r(c[1]-(e[1]-b[1])/7)} ${c}`}return d+'Z'};
+const LAND=['350,98 405,90 432,122 485,132 545,136 576,165 582,205 606,232 632,252 632,300 664,326 676,380 660,432 640,452 622,478 638,500 614,540 624,580 636,625 624,652 600,662 594,692 588,722 578,745 572,775 545,792 556,830 550,872 505,880 492,846 480,872 472,915 440,938 410,952 384,934 358,892 330,862 298,846 284,804 240,778 224,748 232,700 212,662 236,632 244,600 214,566 176,520 146,494 186,458 224,436 222,380 228,330 244,288 268,240 262,200 290,165 330,138',
+'122,300 160,278 196,284 192,316 150,336 126,326','220,188 234,232 214,270 178,262','244,118 288,108 288,150 250,158','268,106 330,44 368,32 312,90','448,46 502,36 490,80 542,74 562,120 502,116 468,86','655,216 678,222 666,282 654,290','648,300 666,308 702,412 690,422 660,352','624,460 660,438 692,460 676,487 640,492','714,444 736,436 768,480 770,600 762,662 784,694 742,646 714,622 722,520 700,478','672,488 712,488 704,512 670,508','634,644 700,632 728,656 690,678 644,670','708,692 750,686 768,716 734,730 712,716','642,698 692,692 708,726 680,754 642,742','598,734 642,732 628,772 596,794','586,798 570,842 538,884 514,944 532,934 566,890 594,830','496,942 518,954 492,1002 428,1052 416,1042 466,994','286,1080 350,1062 388,1070 376,1090 330,1093','174,1000 200,974 228,998 240,1052 196,1080 150,1074 158,1040','118,1048 150,992 158,1010 130,1054','84,556 96,640 118,636 112,668 88,662 76,600','44,366 60,420 44,484 34,420','148,424 180,392 212,400 202,432 162,454','162,578 206,570 244,600 238,644 194,646 166,616','334,1042 372,1040 370,1052 340,1054','320,912 342,906 346,930 324,936','360,930 378,922 382,940 364,944','396,962 414,958 416,972 400,978','250,1006 264,1002 262,1030 252,1026','276,1004 288,1006 284,1028 274,1022','146,596 156,592 156,614 148,614'];
+const HILL=['330,190 400,168 470,186 488,226 460,262 400,276 330,268 308,232','356,130 392,108 424,132 410,160 366,160','318,316 356,300 420,304 416,350 370,368 322,352'];
+const TOP=['356,212 400,196 440,216 432,246 384,254 350,238'];
+const SWAMP=['336,530 392,520 420,560 408,600 350,604 328,570','330,850 440,840 470,880 442,930 410,944 382,926'];
+const CITY=['450,560 540,520 618,488 634,500 610,542 620,584 630,628 618,646 594,664 584,722 568,768 518,776 502,744 440,680 444,604','416,360 474,352 476,420 440,426','500,424 560,418 576,448 536,466 500,456','604,340 646,340 664,384 646,424 618,404','226,330 246,336 252,470 228,466 226,400','130,302 160,284 190,290 184,312 150,326','430,792 494,786 500,836 470,856 436,832','176,586 206,580 236,604 228,636 196,636 176,612','296,810 326,804 336,832 310,844','550,196 580,194 586,226 562,232','722,446 740,446 760,484 762,600 752,640 730,612 730,520','640,648 700,640 716,656 688,670 648,664','502,952 512,958 486,998 436,1040 430,1038 472,994','166,1010 200,984 222,1002 230,1048 194,1070 160,1064','716,698 748,694 758,714 734,722','652,704 688,700 696,724 676,742 652,734'];
+const LAKE=['474,290 508,276 544,298 544,346 510,376 478,354','514,180 528,164 544,182 530,198','352,466 366,458 372,488 358,498','352,540 366,534 370,552 356,556','376,550 398,548 396,572 378,576','356,578 372,574 374,592 358,592','500,466 520,462 520,482 502,482','380,882 402,876 408,892 388,898','256,632 296,626 316,644 280,654'];
+const ROAD=['M476 988L492 948 478 900 466 822 520 770 566 700 580 620 596 540 614 486 598 440 632 380 630 300 590 250 560 214 480 156 400 150 300 170 262 292 236 340 238 460','M466 822L390 818 312 826 262 720 232 650 204 606','M430 1046L376 1076 290 1080 236 1050','M238 460L300 500 330 600 450 590 580 600','M238 400L330 396 452 384 540 438 598 440','M452 384L456 270 480 220 560 214M456 270L400 280 316 276 262 292','M452 420L456 560 500 640','M614 486L700 500 742 500 742 610','M600 600L680 600 742 590','M610 650L676 656 676 716 616 750 580 800 560 880 492 948','M204 606L300 640 450 590','M192 304L236 340'];
+/* ---------- carte dessinée ---------- */
+const FARM=['410,752 470,742 520,776 548,790 540,840 500,850 440,846 424,800','500,392 600,372 632,400 600,436 520,424','280,440 350,410 420,440 430,500 380,512 330,486 290,480','250,600 330,612 420,600 430,650 330,700 260,680'];
+const scl=(t,f,ox=0,oy=0)=>{const p=t.split(' ').map(a=>a.split(',').map(Number)),n=p.length,cx=p.reduce((a,b)=>a+b[0],0)/n,cy=p.reduce((a,b)=>a+b[1],0)/n;return p.map(a=>[(cx+(a[0]-cx)*f+ox).toFixed(1),(cy+(a[1]-cy)*f+oy).toFixed(1)].join(',')).join(' ')};
+const PT2=(l,at)=>l.map(p=>`<path d="${smooth(p)}" ${at||''}/>`).join('');
+const base=`<g fill="none" stroke="#1c98a8" stroke-width="66" stroke-linejoin="round">${PT2(LAND)}</g>
+<g fill="#29aeb4" stroke="#29aeb4" stroke-width="36" stroke-linejoin="round">${PT2(LAND)}</g>
+<g fill="none" stroke="#4fcac4" stroke-width="18" stroke-linejoin="round">${PT2(LAND)}</g>
+<g fill="none" stroke="#9fe9d8" stroke-width="9" stroke-linejoin="round">${PT2(LAND)}</g>
+<g fill="#bfd58a" stroke="#ffeec6" stroke-width="5" stroke-linejoin="round">${PT2(LAND)}</g>
+<g fill="#cfdc93">${PT2(FARM)}</g>
+<g fill="#8fbf86">${PT2(SWAMP)}</g><g fill="#79ad7c">${PT2(SWAMP.map(p=>scl(p,.62)))}</g>
+<g fill="#9cc476">${PT2(HILL)}</g><g fill="#86b366">${PT2(HILL.map(p=>scl(p,.78,-2,-2)))}</g><path fill="#8cc46f" d="${smooth('632,464 660,446 684,462 670,482 644,486')}"/><path fill="#b4e08c" d="${smooth('640,464 660,452 676,462 666,474 648,478')}"/>
+${['#6f9f58','#7fa862','#97a86d','#b3ad80','#cdc3a0','#f3eee0'].map((c,i)=>`<path fill="#33502f" fill-opacity=".28" d="${smooth(scl(TOP[0],[1.12,.9,.7,.5,.32,.15][i],2.4,2.8))}"/><path fill="${c}" d="${smooth(scl(TOP[0],[1.12,.9,.7,.5,.32,.15][i]))}"/>`).join('')}
+${[[HILL[1],'#7aab5e'],[HILL[2],'#c9a374']].map(([p,c])=>[.62,.42,.22].map((f,i)=>`<path fill="#33502f" fill-opacity=".22" d="${smooth(scl(p,f,1.800,2))}"/><path fill="${i?c:'#8fb36a'}" d="${smooth(scl(p,f))}"/>`).join('')).join('')}
+<g fill="#e9cdbf" stroke="#dcb8ab" stroke-width="1.500">${PT2(CITY)}</g>
+<g fill="#cfe39b" stroke="#ffeec6" stroke-width="3">${[[640,546],[660,530],[682,540],[684,556],[656,560],[618,689,16]].map(e=>`<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]||10}" ry="6"/>`).join('')}<ellipse cx="676" cy="584" rx="36" ry="13"/></g>
+<g fill="#36b3bb" stroke="#ffeec6" stroke-width="2.500">${PT2(LAKE)}</g><g fill="#1c98a8">${PT2(LAKE.map(p=>scl(p,.6)))}</g>
+<path d="M448 622L532 630 536 676 498 688 452 676z" fill="#b7b3bd"/>
+<g data-gen="1"><path d="M0 0"/></g>
+<g fill="none" stroke="#a5705f" stroke-width="5.200" stroke-linejoin="round" stroke-linecap="round">${ROAD.map(d=>`<path vector-effect="non-scaling-stroke" d="${d}"/>`).join('')}</g>
+<g fill="none" stroke="#fff6df" stroke-width="3.200" stroke-linejoin="round" stroke-linecap="round">${ROAD.map(d=>`<path vector-effect="non-scaling-stroke" d="${d}"/>`).join('')}</g>
+<g stroke="#5d5668" stroke-width="6.500" fill="none"><path d="M458 640l68 0M462 656l54 26M176 1052l34-50M186 1008l26 46M158 440l30-28M254 764l14 12M458 886v20"/></g>
+<g stroke="#fff" stroke-width=".9" stroke-dasharray="3.500 2.500" fill="none"><path d="M460 640l64 0M464 657l50 24M178 1049l30-44M187 1010l24 42M160 438l26-24M255 765l12 10M458 888v16"/></g>
+<ellipse cx="206" cy="520" rx="22" ry="13" fill="#a9c77c" stroke="#5d5668" stroke-width="4"/><ellipse cx="438" cy="829" rx="5" ry="9" fill="#a9c77c" stroke="#5d5668" stroke-width="3"/>`;
+$('world').innerHTML=base;
+/* le fond est peint sur un canvas : net à tout zoom et léger pour le téléphone */
+const INK=[...$('world').querySelectorAll('path,ellipse')].map(e=>{if(e.parentNode.dataset.gen)return{gen:1};const c=getComputedStyle(e),g=n=>+e.getAttribute(n);let p;if(e.tagName==='ellipse'){p=new Path2D();p.ellipse(g('cx'),g('cy'),g('rx'),g('ry'),0,0,7)}else p=new Path2D(e.getAttribute('d'));const B=e.getBBox();return{p,b:[B.x,B.y,B.x+B.width,B.y+B.height],o:+c.fillOpacity,f:c.fill==='none'?0:c.fill,s:c.stroke==='none'?0:c.stroke,w:parseFloat(c.strokeWidth),j:c.strokeLinejoin,c:c.strokeLinecap,n:e.hasAttribute('vector-effect'),d:c.strokeDasharray==='none'?0:c.strokeDasharray.split(/[ ,]+/).map(parseFloat)}});
+/* détails semés une fois : maisons, tours, arbres, champs, vagues et bateaux, rangés par carreaux de 60 */
+let GEN=[];
+const sow=()=>{
+ /* pochoirs : chaque zone est peinte une fois, puis on lit un pixel au lieu de tester un tracé */
+ const cw=940,ch=1240,cn=document.createElement('canvas');cn.width=cw;cn.height=ch;const t=cn.getContext('2d',{willReadFrequently:true}),P2=l=>l.map(p=>new Path2D(smooth(p)));
+ const mask=f=>{t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,cw,ch);t.setTransform(1,0,0,1,60,50);t.lineJoin=t.lineCap='round';f();const d=t.getImageData(0,0,cw,ch).data,o=new Uint8Array(cw*ch);for(let i=0;i<o.length;i++)o[i]=d[i*4+3]>127?1:0;return o};
+ const fill=l=>mask(()=>l.forEach(p=>t.fill(p))),line=(l,w)=>mask(()=>{t.lineWidth=w;l.forEach(p=>t.stroke(p))}),inn=(m,x,y)=>m[Math.round(y+50)*cw+Math.round(x+60)]===1;
+ const isl=new Path2D();for(const e of[[640,546,10,6],[660,530,10,6],[682,540,10,6],[684,556,10,6],[656,560,10,6],[618,689,16,6],[676,584,36,13]]){isl.moveTo(e[0]+e[2]*.86,e[1]);isl.ellipse(e[0],e[1],e[2]*.86,e[3]*.8,0,0,7)}
+ const LP2=P2(LAND),RP=ROAD.map(d=>new Path2D(d)),SP=new Path2D('M176 1052l34-50M186 1008l26 46M158 440l30-28M254 764l14 12M458 886v20'),AP=new Path2D('M446 618L536 626 540 680 498 692 448 680z');
+ const land=fill(LP2),city=fill(P2(CITY)),lake=fill(P2(LAKE)),hill=fill(P2([...HILL,...SWAMP])),farm=fill(P2(FARM)),peak=fill(P2([scl(TOP[0],.6),scl(HILL[2],.65)])),islm=fill([isl]),near=mask(()=>{t.lineWidth=16;LP2.forEach(p=>{t.stroke(p);t.fill(p)})});
+ const R={};for(const w of[5,7,10])R[w]=mask(()=>{t.lineWidth=w;RP.forEach(p=>t.stroke(p));t.lineWidth=8;t.stroke(SP);t.fill(AP)});const road=(x,y,w)=>inn(R[w],x,y);
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,T={},at=(x,y)=>T[Math.floor(x/60)+','+Math.floor(y/60)]??={x:Math.floor(x/60)*60,y:Math.floor(y/60)*60};
+ const add=(o,k,f)=>f(o[k]??=new Path2D());
+ const TOWER=[[596,628,34],[552,570,20],[612,566,14],[744,560,26],[742,500,16],[676,654,12]];
+ for(let y=88;y<1092;y+=5.200)for(let x=84;x<782;x+=6.400){const X=x+(Math.floor(y/26)%2)*1.500,Y=y;const inC=inn(city,X,Y)||inn(islm,X,Y);if(!inC||!inn(land,X,Y)&&!inn(islm,X,Y)||inn(lake,X,Y)||road(X,Y,5))continue;
+  const o=at(X,Y),q=rnd();if(q<.1){add(o,'park',p=>p.rect(X-2.700,Y-2,5.400,4));continue}if(q<.16)continue;
+  const w=3.400+rnd()*1.900,h=2.500+rnd()*1.400;let z=.7+rnd()*.9;for(const[a,b,r]of TOWER){const d=Math.hypot(a-X,b-Y);if(d<r)z=Math.max(z,1.500+rnd()*6*(1-d/r)+rnd()*1.500)}
+  const a=X-w/2,b=Y-h/2;add(o,'shade',p=>{p.rect(a+z*.45,b+.4,w,h+z*.1)});add(o,'side',p=>{p.rect(a,b+h-z,w,z)});add(o,'r'+Math.floor(rnd()*5),p=>p.rect(a,b-z,w,h));
+  if(z>2.600)add(o,'win',p=>{for(let u=.8;u<z-.4;u+=.9)p.rect(a+.4,b+h-u,w-.8,.32)});else if(rnd()<.07)add(o,'pool',p=>p.rect(a+w+.2,b+h-1,1.200,.8))}
+ for(let y=92;y<1090;y+=5)for(let x=90;x<700;x+=5){const X=x+rnd()*4-2,Y=y+rnd()*4-2,q=rnd(),hi=inn(hill,X,Y);if(!hi&&q>.2||hi&&q>.62)continue;if(!inn(land,X,Y)||inn(city,X,Y)||inn(farm,X,Y)&&q>.03||inn(lake,X,Y)||inn(peak,X,Y)||road(X,Y,7))continue;const o=at(X,Y),r=1+rnd()*.9;add(o,'ts',p=>{p.moveTo(X+r+.6,Y+.6);p.arc(X+.6,Y+.7,r,0,7)});add(o,rnd()<.5?'t1':'t2',p=>{p.moveTo(X+r,Y);p.arc(X,Y,r,0,7)});add(o,'th',p=>{p.moveTo(X-.1,Y-.35);p.arc(X-.35,Y-.35,r*.4,0,7)})}
+ for(let y=380;y<860;y+=9)for(let x=250;x<640;x+=13){const X=x+6,Y=y+4;if([[0,0],[12,0],[0,8],[12,8]].some(d=>!inn(farm,x+d[0],y+d[1]))||inn(city,X,Y)||inn(lake,X,Y)||road(X,Y,10))continue;const q=rnd();if(q<.25)continue;add(at(X,Y),'f'+Math.floor(rnd()*3),p=>p.rect(x+.5,y+.5,12,8));if(q>.6)add(at(X,Y),'fl',p=>{for(let u=1.500;u<8;u+=1.500){p.moveTo(x+.8,y+u);p.lineTo(x+12.200,y+u)}})}
+ for(let y=-20;y<1160;y+=17)for(let x=-40;x<850;x+=23){const X=x+rnd()*16,Y=y+rnd()*11;if(inn(near,X,Y))continue;const q=rnd();add(at(X,Y),'wv',p=>{p.moveTo(X-3,Y);p.quadraticCurveTo(X-1.500,Y-1.600,X,Y);p.quadraticCurveTo(X+1.500,Y+1.600,X+3,Y)});if(q<.035){const o=at(X,Y);add(o,'wk',p=>{p.moveTo(X-7,Y+4.500);p.lineTo(X,Y+2);p.lineTo(X-6,Y+6)});add(o,'bo',p=>{p.moveTo(X-1.800,Y+1.300);p.lineTo(X+3,Y+1.300);p.lineTo(X+1.900,Y+2.600);p.lineTo(X-1.300,Y+2.600);p.closePath();p.moveTo(X+.4,Y+.9);p.lineTo(X+.4,Y-3);p.lineTo(X+2.700,Y+.9);p.closePath()})}}
+ GEN=Object.values(T);if(!map.hidden&&init)scene();if(cur){const p=all().find(p=>p.id===cur);p&&paintMini(p)}};
+setTimeout(sow,60);
+const COATS=[['f0','#b9cf74'],['f1','#dccb7c'],['f2','#a4c06a'],['ts','#2c4a2a4d'],['t1','#4f9150'],['t2','#69a657'],['th','#a5d17c'],['park','#a7d07c'],['pool','#46c8e0'],['shade','#5a35574d'],['side','#b08a9a'],['win','#5f4d74'],['r0','#fff6ec'],['r1','#ffd9cc'],['r2','#f6c1c4'],['r3','#e6dcf2'],['r4','#ffe9b8'],['bo','#fff']];
+/* peint la carte dans n'importe quel canvas : la grande et celle des fiches */
+function vec(c,k,x0,y0,x1,y1){
+ const g=c.createRadialGradient(410,560,180,410,560,900);g.addColorStop(0,'#1c98a8');g.addColorStop(.55,'#127f99');g.addColorStop(1,'#0c5c7f');c.fillStyle=g;c.fillRect(x0-1,y0-1,x1-x0+2,y1-y0+2);
+ const see=GEN.filter(o=>o.x<x1+8&&o.x+68>x0&&o.y<y1+8&&o.y+68>y0),near=k>1.150;
+ if(k>.9){c.lineCap='round';c.lineWidth=.55;c.strokeStyle='#d5fbf655';for(const o of see)if(o.wv)c.stroke(o.wv)}
+ for(const o of INK){
+  if(o.gen){if(near)for(const t of see){for(const[n,f]of COATS)if(t[n]){c.fillStyle=f;c.fill(t[n])}if(t.fl&&k>2){c.strokeStyle='#7f94493d';c.lineWidth=.35;c.stroke(t.fl)}if(t.wk){c.strokeStyle='#ffffff80';c.lineWidth=.6;c.stroke(t.wk)}}continue}
+  const m=o.w||0;if(o.b[2]+m<x0||o.b[0]-m>x1||o.b[3]+m<y0||o.b[1]-m>y1)continue;
+  if(o.f){c.globalAlpha=o.o;c.fillStyle=o.f;c.fill(o.p);c.globalAlpha=1}
+  if(o.s){c.strokeStyle=o.s;c.lineWidth=o.n?o.w*Math.min(2.600,Math.max(.8,k/2.600))/k:o.w;c.lineJoin=o.j;c.lineCap=o.c;if(o.d)c.setLineDash(o.d);c.stroke(o.p);if(o.d)c.setLineDash([])}}
+ if(k>3){c.strokeStyle='#e0a13a';c.lineWidth=.9/k;c.setLineDash([6/k,6/k]);for(const o of INK)if(o.n&&o.w<4)c.stroke(o.p);c.setLineDash([])}}
+const cv=$('cv'),cx2=cv.getContext('2d');$('src').remove();
+let sharp=0,bg=null,bgUrl='',tmpUrl='';
+function scene(fin){clearTimeout(sharp);const live=!fin&&(ptr.size||an);if(live)sharp=setTimeout(()=>scene(1),160);const[w,h]=size(),d=live?1:Math.min(2,devicePixelRatio||1),a=Math.round(w*d),b=Math.round(h*d);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b;cv.style.width=w+'px';cv.style.height=h+'px'}
+ cx2.setTransform(1,0,0,1,0,0);cx2.fillStyle='#127f99';cx2.fillRect(0,0,a,b);cx2.setTransform(k*d,0,0,k*d,tx*d,ty*d);
+ if(bg){const q=st('fond'),z=802*(q.z||1),im=z*k*d<=bg.low.width*1.15?bg.low:bg.im;cx2.imageSmoothingQuality='medium';cx2.drawImage(im,q.x||0,q.y||0,z,z*bg.r);return}
+ const x0=-tx/k,y0=-ty/k,x1=x0+w/k,y1=y0+h/k;
+ /* pendant un geste, vue de loin : une image toute prête suffit */
+ if(live&&k<1.150){if(!far){far=document.createElement('canvas');far.width=1320;far.height=1596;const f=far.getContext('2d');f.setTransform(1.200,0,0,1.200,180,120);vec(f,1.100,-150,-100,950,1230)}cx2.fillStyle='#0f6d8c';cx2.fillRect(x0,y0,x1-x0,y1-y0);cx2.drawImage(far,-150,-100,1100,1330);return}
+ vec(cx2,k,x0,y0,x1,y1)}
+let far=null;
+/* le souterrain est peint par-dessus : voile sombre, galeries, salles et entrées */
+const cu=$('cu'),c3=cu.getContext('2d');
+function under(){
+ if(lvl<=0){cu.hidden=true;return}cu.hidden=false;
+ const[w,h]=size(),d=Math.min(2,devicePixelRatio||1),a=Math.round(w*d),b=Math.round(h*d);if(cu.width!==a||cu.height!==b){cu.width=a;cu.height=b;cu.style.width=w+'px';cu.style.height=h+'px'}
+ c3.setTransform(d,0,0,d,0,0);c3.globalAlpha=1;c3.clearRect(0,0,w,h);c3.fillStyle=`rgba(24,10,34,${.66*lvl})`;c3.fillRect(0,0,w,h);
+ c3.globalAlpha=Math.min(1,lvl*1.4);c3.lineCap=c3.lineJoin='round';const X=x=>x*k+tx,Y=y=>y*k+ty,T=Math.min(16,Math.max(4,k*.9));
+ c3.beginPath();PISTE.forEach((q,i)=>c3[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));c3.setLineDash([1,8]);c3.lineWidth=3;c3.strokeStyle='#ff7aa6';c3.stroke();
+ if(k>2.5)for(const[c,ap,p]of TUN){c3.beginPath();p.forEach((q,i)=>c3[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));c3.setLineDash([]);c3.strokeStyle='#140a1e';c3.lineWidth=T+5;c3.stroke();c3.setLineDash(ap?[T*1.1,T*1.9]:[]);c3.strokeStyle=c;c3.lineWidth=T;c3.stroke()}
+ c3.setLineDash([]);const put=[];const tag=(t,x,y,c)=>{c3.font='600 14px Barlow,sans-serif';const m=c3.measureText(t).width/2+3;x=Math.min(w-m-4,Math.max(m+4,x));if(put.some(o=>Math.abs(o[0]-x)<o[2]+m&&Math.abs(o[1]-y)<17))return;put.push([x,y,m]);c3.textAlign='center';c3.lineWidth=4;c3.strokeStyle='#140a1e';c3.strokeText(t,x,y);c3.fillStyle=c;c3.fillText(t,x,y)};
+ const late3=[];for(const[x,y,q,c,n]of ROOM){const z=q*k;if(z<4||X(x)<0||X(x)>w||Y(y)<0||Y(y)>h)continue;c3.beginPath();c3.arc(X(x),Y(y),z,0,7);c3.fillStyle=c;c3.fill();c3.lineWidth=3;c3.strokeStyle='#140a1e';c3.stroke();if(k>11)late3.push([n,X(x),Y(y)+z+17,'#fff4ec'])}
+ if(k>2.5)for(const[x,y,n]of ENT){const e=X(x),f=Y(y);if(e<0||e>w||f<0||f>h)continue;c3.beginPath();c3.arc(e,f,10,0,7);c3.fillStyle='#ffd23f';c3.fill();c3.lineWidth=3;c3.strokeStyle='#140a1e';c3.stroke();c3.beginPath();c3.moveTo(e,f-5);c3.lineTo(e,f+5);c3.moveTo(e-4,f+1);c3.lineTo(e,f+5);c3.lineTo(e+4,f+1);c3.lineWidth=2.4;c3.stroke();if(k>5)tag(n,e,f-24,'#ffd23f')}
+ for(const o of late3)tag(...o);
+ if(k<5)tag('Piste du président',X((PISTE[2][0]+PISTE[3][0])/2),Y((PISTE[2][1]+PISTE[3][1])/2)-8,'#ff9dbb')}
+function setLvl(v,quiet){const was=lvl>=.5;lvl=Math.min(1,Math.max(0,v));const un=lvl>=.5;$('ur').value=Math.round(lvl*100);
+ cv.style.filter=lvl>0?`blur(${(lvl*5).toFixed(1)}px) saturate(${(1-.5*lvl).toFixed(2)})`:'';map.classList.toggle('un',un);
+ $('pins').style.opacity=Math.max(.3,Math.abs(2*lvl-1));$('l0').setAttribute('aria-pressed',!un);$('l1').setAttribute('aria-pressed',un);note();
+ try{localStorage.leonidaNiv=lvl}catch{}
+ if(quiet||!init||map.hidden)return;if(un!==was){$('group').hidden=true;target=null;pins()}under()}
+function note(){const un=lvl>=.5;$('ln').hidden=!un||adding;if(un){const n=vis().length;$('ln').textContent=n?`${n} lieu${n>1?'x':''}. ${k>5?'Pointillés : tracé supposé.':'En rose : lien d’histoire, pas un tunnel.'}`:'Aucun souterrain avec ces filtres.'}}
+const map=$('map'),W=802,H=1130,MAX=14,calm=matchMedia('(prefers-reduced-motion:reduce)');let k=1,tx=0,ty=0,min=.4,init=false,target=null;
+let sz=[360,500];const size=()=>{const w=map.clientWidth,h=map.clientHeight;if(w&&h)sz=[w,h];return sz};
+const mid=()=>{const[w,h]=size();return[(w/2-tx)/k,(h/2-ty)/k]};
+/* le centre de l'écran reste toujours au-dessus de la carte */
+let cen=null;
+function clamp(){const[w,h]=size(),c=mid(),x=Math.min(W-30,Math.max(30,c[0])),y=Math.min(H-20,Math.max(40,c[1]));cen=[x,y];tx=w/2-x*k;ty=h/2-y*k}
+const ptr=new Map();let lastK=0,setK=0,raf=0,idle=0;
+function move(force){
+ clamp();scene();under();
+ const t=`translate(${tx}px,${ty}px)`;$('pins').style.transform=t;$('names').style.transform=t;
+ if(force||k!==lastK){
+  if(force||!setK)draw();
+  else{place();clearTimeout(idle);idle=setTimeout(draw,140)}
+  lastK=k}
+ clearTimeout(mem);mem=setTimeout(()=>{const c=mid();try{localStorage.leonidaVue=JSON.stringify([c[0],c[1],k])}catch{}},500)}
+let mem=0;
+let late=false;
+function draw(){clearTimeout(idle);if(ptr.size){late=true;place();return}late=false;setK=k;names();pins()}
+const settle=()=>{if(late||setK!==k)draw()};
+/* pendant le geste on déplace les repères existants, sans tout refaire */
+function place(){for(const e of $('pins').children){e.style.left=e.dataset.x*k+'px';e.style.top=e.dataset.y*k+'px'}for(const e of $('names').children){e.style.left=e.dataset.x*k+'px';e.style.top=e.dataset.y*k+31+'px'}}
+const paint=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;move()})};
+function limits(){const[w,h]=size();min=Math.min(w/W,h/H)*.9}
+const lim=v=>Math.min(lvl>=.5?26:MAX,Math.max(min,v));
+let an=0;const stop=()=>{cancelAnimationFrame(an);an=0};
+function run(step,ms,end){stop();if(calm.matches||ms<1){step(1);move(true);end?.();return}const t0=performance.now();const f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));step(1-(1-u)**3);move(u===1);if(u<1)an=requestAnimationFrame(f);else{an=0;end?.()}};an=requestAnimationFrame(f)}
+function zoom(f,cx,cy){const n=lim(k*f);tx=cx-(cx-tx)*n/k;ty=cy-(cy-ty)*n/k;k=n;paint()}
+let goal=0;
+function zoomTo(f,cx,cy){const from=k,to=lim((an&&goal||k)*f),wx=(cx-tx)/k,wy=(cy-ty)/k;goal=to;run(u=>{k=from*(to/from)**u;tx=cx-wx*k;ty=cy-wy*k},260,()=>goal=0)}
+function go(x,y,z,ms=650){const[w,h]=size(),c=mid(),a=k,b=lim(z||k);goal=0;run(u=>{k=a*(b/a)**u;const v=Math.abs(b/a-1)<.01?u:(1/a-1/k)/(1/a-1/b);const X=c[0]+(x-c[0])*v,Y=c[1]+(y-c[1])*v;tx=w/2-X*k;ty=h/2-Y*k},ms)}
+function box(l,pad=80,max=9,ms){const[w,h]=size(),xs=l.map(p=>p.x),ys=l.map(p=>p.y),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);go((a+b)/2,(c+d)/2,Math.min(max,(w-pad*1.4)/Math.max(1,b-a),(h-pad*2)/Math.max(1,d-c)),ms)}
+function fit(ms){limits();const[w,h]=size();go(W/2,H/2,Math.min(w/W,h/H)*.98,ms)}
+function start(){init=true;limits();let v;try{v=JSON.parse(localStorage.leonidaVue)}catch{}if(v?.length===3&&v.every(Number.isFinite)){const[w,h]=size();k=lim(v[2]);tx=w/2-v[0]*k;ty=h/2-v[1]*k;move(true)}else fit(0)}
+function names(){if(bg){$('names').innerHTML='';return}$('names').innerHTML=Object.values(Z).filter(z=>z[4]===0||(z[4]===1&&k>1)||(z[4]===2&&k>2.2)).map(z=>`<span class="${z[4]?'':'big'} ${z[5]||''}" data-x="${z[2]}" data-y="${z[3]}" style="left:${z[2]*k}px;top:${z[3]*k+31}px">${esc(z[0])}</span>`).join('')}
+let groups=[];
+function pins(){
+ if(ptr.size){late=true;return}
+ const R=k>7?26:44,g=[];
+ note();for(const p of vis()){if(p.id===target){g.push({x:p.x,y:p.y,l:[p],solo:1});continue}const c=g.find(c=>!c.solo&&Math.hypot((c.x-p.x)*k,(c.y-p.y)*k)<R);if(c){c.l.push(p);const n=c.l.length;c.x+=(p.x-c.x)/n;c.y+=(p.y-c.y)/n}else g.push({x:p.x,y:p.y,l:[p]})}
+ for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const a=g[i],b=g[j];if(a.solo||b.solo||Math.hypot((a.x-b.x)*k,(a.y-b.y)*k)>=R*.9)continue;const n=a.l.length,m=b.l.length;a.x=(a.x*n+b.x*m)/(n+m);a.y=(a.y*n+b.y*m)/(n+m);a.l.push(...b.l);g.splice(j,1);j=i}
+ groups=g;
+ $('pins').innerHTML=g.map((c,i)=>{const p=c.l[0],pos=`left:${c.x*k}px;top:${c.y*k}px`;return c.l.length>1?`<button class="pin many" data-g="${i}" data-x="${c.x}" data-y="${c.y}" style="${pos}" aria-label="${c.l.length} lieux vers ${esc(p.zone)}"><b>${c.l.length}</b></button>`:pin(p,pos,1)}).join('')}
+const pin=(p,pos,btn)=>{const s=st(p.id),t=btn?'button':'span';return `<${t} class="pin ${s.done?'done':''} ${s.fav?'fav':''} ${btn&&p.id===target?'tg':''}" ${btn?`data-p="${esc(p.id)}" data-x="${p.x}" data-y="${p.y}" aria-label="${esc(p.n)}"`:''} style="--c:${C[p.c][1]};${pos}"><b>${ico(p.c)}</b></${t}>`};
+/* gestes : glisser avec élan, pincer, double-tap, double-tap maintenu */
+let moved=0,adding=false,pd=0,t0=null,trail=[],tap=null,dz=null,skip=false;
+const loc=e=>{const r=map.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const ui=e=>e.target.closest('.tools,#add,#tip,#group,#lv');
+map.addEventListener('pointerdown',e=>{
+ if(ui(e)||e.button)return;const p=loc(e);stop();goal=0;if(e.isPrimary)ptr.clear();ptr.set(e.pointerId,p);pd=0;
+ if(ptr.size===1){moved=0;t0=p;trail=[[performance.now(),...p]];skip=false;
+  dz=tap&&!adding&&performance.now()-tap[0]<320&&Math.hypot(p[0]-tap[1],p[1]-tap[2])<36&&!e.target.closest('.pin')?{x:p[0],y:p[1],l:p[1]}:null}
+ else{dz=null;moved=99}
+ if(ptr.size>1)for(const i of ptr.keys())grab(i)});
+const grab=i=>{try{map.setPointerCapture(i)}catch{}};
+for(const n of['touchmove','gesturestart','gesturechange'])map.addEventListener(n,e=>{if(!ui(e)&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('blur',()=>{ptr.clear();pd=0;tap=dz=null});
+addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const a=ptr.get(e.pointerId),b=loc(e);ptr.set(e.pointerId,b);
+ if(ptr.size===1){const far=Math.hypot(b[0]-t0[0],b[1]-t0[1]),was=moved;moved=Math.max(moved,far);if(moved<=9)return;if(was<=9)grab(e.pointerId);
+  if(dz){zoom(Math.exp((b[1]-dz.l)*.009),dz.x,dz.y);dz.l=b[1];return}
+  const o=was>9?a:t0;tx+=b[0]-o[0];ty+=b[1]-o[1];trail.push([performance.now(),...b]);if(trail.length>12)trail.shift();paint()}
+ else{const[p,q]=[...ptr.values()],d=Math.max(20,Math.hypot(p[0]-q[0],p[1]-q[1])),m=[(p[0]+q[0])/2,(p[1]+q[1])/2];if(pd){tx+=m[0]-pd.m[0];ty+=m[1]-pd.m[1];zoom(d/pd.d,m[0],m[1])}pd={d,m}}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{
+ if(!ptr.delete(e.pointerId))return;pd=0;const now=performance.now();
+ if(ptr.size){trail=[];return}
+ if(moved>9)settle();
+ if(n==='pointercancel'){tap=dz=null;return}
+ if(dz){if(moved<=9){skip=true;zoomTo(2.2,dz.x,dz.y)}tap=dz=null;return}
+ if(moved<=9){tap=[now,...loc(e)];return}
+ tap=null;const r=trail.filter(t=>now-t[0]<90);if(r.length<2)return;
+ const a=r[0],b=r[r.length-1],dt=Math.max(8,b[0]-a[0]),vx=(b[1]-a[1])/dt,vy=(b[2]-a[2])/dt;if(Math.hypot(vx,vy)<.25)return;
+ const X=tx,Y=ty;run(u=>{tx=X+vx*260*u;ty=Y+vy*260*u},780)});
+map.addEventListener('wheel',e=>{if(ui(e))return;e.preventDefault();stop();zoom(Math.exp(-Math.max(-160,Math.min(160,e.deltaY*(e.deltaMode?30:1)))*(e.ctrlKey?.01:.0022)),...loc(e))},{passive:false});
+map.addEventListener('click',e=>{
+ if(ui(e))return;if((moved>9||skip)&&e.detail){skip=false;return}const[x,y]=loc(e);
+ if(adding){const p=[(x-tx)/k,(y-ty)/k].map(v=>Math.round(v*10)/10);const mv=moving;stopAdd();if(mv){const c=st(mv).custom;save(mv,c?{custom:{...c,x:p[0],y:p[1]}}:{pos:p});target=mv;move(true);return}draft={x:p[0],y:p[1],n:'',w:'',u:lvl>=.5};location.hash='nouveau';return}
+ const b=e.target.closest('.pin');$('group').hidden=true;if(!b)return;
+ if(b.dataset.p){location.hash='p-'+b.dataset.p;return}
+ const c=groups[b.dataset.g];if(k<MAX*.95&&Math.max(...c.l.map(p=>Math.hypot(p.x-c.x,p.y-c.y)))*MAX>18){const[w,h]=size(),xs=c.l.map(p=>p.x),ys=c.l.map(p=>p.y),f=Math.min((w-110)/Math.max(1,Math.max(...xs)-Math.min(...xs)),(h-150)/Math.max(1,Math.max(...ys)-Math.min(...ys)));go((Math.max(...xs)+Math.min(...xs))/2,(Math.max(...ys)+Math.min(...ys))/2,Math.max(k*1.8,f),480);return}
+ $('group').innerHTML=`<header><h3>${c.l.length} lieux ici</h3><button class="btn" id="gx">Fermer</button></header>`+c.l.map(row).join('');$('group').hidden=false});
+$('group').addEventListener('click',e=>{if(e.target.id==='gx')$('group').hidden=true});
+$('zi').onclick=()=>{const[w,h]=size();zoomTo(1.9,w/2,h/2)};$('zo').onclick=()=>{const[w,h]=size();zoomTo(1/1.9,w/2,h/2)};$('zf').onclick=()=>fit();
+$('zz').onclick=()=>{if(!$('group').hidden){$('group').hidden=true;return}
+ const l=vis(),n={};l.forEach(p=>n[p.zone]=(n[p.zone]||0)+1);
+ $('group').innerHTML='<header><h3>Aller à</h3><button class="btn" id="gx">Fermer</button></header>'+['Vice-Dale','Mariana','Kelly','Leonard','Lummox'].map(c=>`<h4>Comté de ${c}</h4><div class="zs">${Object.entries(Z).filter(([,z])=>z[1]===c&&n[z[0]]).map(([i,z])=>`<button data-z="${i}">${esc(z[0])} <b>${n[z[0]]}</b></button>`).join('')||'<span class="dim">Rien avec ces filtres.</span>'}</div>`).join('');$('group').hidden=false;$('group').scrollTop=0};
+$('group').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=Z[b.dataset.z],l=vis().filter(p=>p.zone===z[0]);$('group').hidden=true;target=null;box([...l,{x:z[2],y:z[3]}])});
+map.addEventListener('keydown',e=>{if(e.target!==map)return;const[w,h]=size(),d={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+ if(d){e.preventDefault();const X=tx,Y=ty;run(u=>{tx=X+d[0]*130*u;ty=Y+d[1]*130*u},220)}else if(e.key==='+'||e.key==='=')zoomTo(1.6,w/2,h/2);else if(e.key==='-')zoomTo(1/1.6,w/2,h/2);else if(e.key==='0')fit()});
+let moving='';
+const stopAdd=()=>{adding=false;moving='';$('tip').firstElementChild.textContent="Touche la carte à l'endroit du point.";$('tip').hidden=true;$('add').hidden=false;note()};
+$('ur').oninput=e=>setLvl(e.target.value/100);$('l0').onclick=()=>setLvl(0);$('l1').onclick=()=>setLvl(1);
+$('add').onclick=()=>{adding=true;$('ln').hidden=true;$('tip').hidden=false;$('add').hidden=true;$('group').hidden=true};$('tipx').onclick=stopAdd;
+
+/* ---------- fond de carte importé ---------- */
+async function loadBg(){
+ const u=st('fond').on===false?'':(tmpUrl||pic('fond'));if(u===bgUrl)return;bgUrl=u;
+ if(!u){bg=null;if(init&&!map.hidden)move(true);return}
+ try{const im=new Image();im.src=u;await im.decode();if(bgUrl!==u)return;
+  const r=im.naturalHeight/im.naturalWidth,low=document.createElement('canvas');low.width=Math.min(1000,im.naturalWidth);low.height=Math.round(low.width*r);const c=low.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,0,0,low.width,low.height);
+  bg={im,r,low};if(init&&!map.hidden)move(true)}catch{if(bgUrl===u){bg=null;bgUrl=''}}}
+function fond(msg=''){
+ const f=st('fond'),has=!!(tmpUrl||pic('fond')),on=has&&f.on!==false;
+ $('group').innerHTML=`<header><h3>Fond de carte</h3><button class="btn" id="gx">Fermer</button></header><div class="fd">
+ ${has?`<div class="acts"><button class="btn ${on?'on':''}" id="fo" aria-pressed="${on}">Vraie carte</button><button class="btn ${on?'':'on'}" id="fd" aria-pressed="${!on}">Dessin</button></div>`:`<p>Mets l'image de la vraie carte du jeu derrière tes points :</p><ol><li>Ouvre la page et touche « HD image ».</li><li>Enregistre l'image sur ton téléphone.</li><li>Reviens ici et choisis-la : elle se cale toute seule.</li></ol>`}
+ <a class="btn" href="https://gta6map.city/map/full/">Ouvrir la page de la carte HD</a>
+ <label class="btn ${has?'':'hot'}">${has?"Changer d'image":'Choisir mon image'}<input type="file" id="ff" accept="image/*"></label>
+ <p role="status" class="dim">${msg}</p>
+ ${on?`<p class="dim">Si les points sont décalés avec une autre image, ajuste-la :</p>
+ <label class="sl" for="fx">Gauche, droite<input type="range" id="fx" min="-300" max="300" step="1" value="${+f.x||0}"></label><label class="sl" for="fy">Haut, bas<input type="range" id="fy" min="-300" max="300" step="1" value="${+f.y||0}"></label><label class="sl" for="fz">Taille<input type="range" id="fz" min="0.5" max="2" step="0.005" value="${+f.z||1}"></label><button class="btn" id="fr">Remettre à zéro</button>`:''}</div>`;
+ $('group').hidden=false;
+ $('ff').onchange=e=>e.target.files[0]&&putBg(e.target.files[0]);
+ const sw=v=>{save('fond',{on:v});loadBg();fond()};
+ if($('fo'))$('fo').onclick=()=>sw(true);if($('fd'))$('fd').onclick=()=>sw(false);
+ for(const a of['x','y','z'])if($('f'+a))$('f'+a).oninput=e=>{save('fond',{[a]:+e.target.value});paint()};
+ if($('fr'))$('fr').onclick=()=>{save('fond',{x:0,y:0,z:1});paint();fond()}}
+async function putBg(file){
+ fond("Préparation de l'image…");
+ try{const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();
+  const w=im.naturalWidth,h=im.naturalHeight,z=Math.min(1,4600/Math.max(w,h));let b=file;
+  if(z<1||file.size>9e6||!/jpeg|png|webp/.test(file.type)){const c=document.createElement('canvas');c.width=w*z;c.height=h*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+  tmpUrl=URL.createObjectURL(b);URL.revokeObjectURL(u);
+  const same=Math.abs(h/w-4602/3214)<.02;save('fond',{on:true,x:0,y:0,z:1});await loadBg();
+  const ok=same?'Image reconnue et calée.':"Cette image n'a pas les proportions de la carte HD : ajuste-la avec les réglages.";
+  if(!assets){fond(ok+" Elle ne sera pas gardée : l'enregistrement marche dans l'appli Claude, une fois connecté.");return}
+  fond(ok+' Enregistrement…');const old=st('fond').photo,a=await assets.upload(b);save('fond',{photo:a.id});if(old)assets.delete(old).catch(()=>{});
+  if(!$('group').hidden&&$('ff'))fond(ok+' Elle est enregistrée.')
+ }catch(x){fond(tmpUrl&&bg?"L'image s'affiche, mais n'a pas pu être enregistrée. Réessaie plus tard.":"Impossible de lire cette image. Essaie un JPG ou un PNG.")}}
+$('zl').onclick=()=>{if(!$('group').hidden&&$('ff')){$('group').hidden=true;return}fond()};
+
+/* ---------- liste ---------- */
+const row=p=>{const s=st(p.id);return `<button class="row ${s.done?'done':''}" data-p="${esc(p.id)}"><span class="ic${V[p.n]||pic(p.id)?" pic":""}" style="--c:${C[p.c][1]}">${pic(p.id)?`<img class="th" src="${pic(p.id)}" alt="" loading="lazy" style="aspect-ratio:120/64;object-fit:cover">`:thumb(p)||ico(p.c)}</span><span><strong>${esc(p.n)}</strong><small>${esc(p.zone)}, comté de ${esc(p.cty)}</small></span><span class="st">${s.done?'Fait':s.fav?'Favori':''}</span></button>`};
+function list(){const f=$('show').value,l=shown().filter(p=>{const s=st(p.id);return f==='all'||(f==='todo'&&!s.done)||(f==='done'&&s.done)||(f==='fav'&&s.fav)});$('rows').innerHTML=l.length?[...Object.keys(T).map(t=>[T[t][0],l.filter(p=>p.c==='veh'&&TY[p.n]===t)]),...Object.keys(C).filter(c=>c!=='veh').map(c=>[C[c][0],l.filter(p=>p.c===c)])].filter(g=>g[1].length).map(([t,a])=>`<h3>${t}<span>${a.filter(p=>st(p.id).done).length} / ${a.length}</span></h3>`+a.map(row).join('')).join(''):'<p class="dim">Rien ici avec ces filtres. Change la recherche ou touche une autre catégorie.</p>'}
+document.addEventListener('click',e=>{const r=e.target.closest('.row[data-p]');if(r)location.hash='p-'+r.dataset.p});
+$('show').onchange=list;
+
+/* ---------- progression ---------- */
+function prog(){
+ const l=all(),n=l.filter(p=>st(p.id).done).length;
+ $('progin').innerHTML=`<div class="pct">${l.length?Math.round(n/l.length*100):0} %</div><p class="lead">${n} lieux faits sur ${l.length} dans ce carnet.</p><h2>Par catégorie</h2><div class="cols">${Object.keys(C).map(c=>{const a=l.filter(p=>isC(p,c)),d=a.filter(p=>st(p.id).done).length;return a.length?`<div class="pg" style="--c:${C[c][1]}"><div><span>${C[c][0]}</span><span>${d} / ${a.length}</span></div><div class="bar"><i style="width:${d/a.length*100}%"></i></div></div>`:''}).join('')}</div>
+ <h2>Mes collections</h2><p class="dim">Les grandes séries du jeu : note ici où tu en es.</p><div class="cols">${COL.filter(([i])=>i!=='sousmarin'||st('col-sousmarin').n).map(([i,t,m,h])=>{const v=st('col-'+i).n||0;return `<div class="pg" data-col="${i}" data-m="${m}"><div><span>${t}</span><span class="v">${v} / ${m}</span></div><div class="bar"><i style="width:${v/m*100}%"></i></div><div class="cnt"><button data-d="-1" aria-label="${t} : retirer un">−</button><input id="col-${i}" type="number" inputmode="numeric" min="0" max="${m}" value="${v}" aria-label="${t}"><button data-d="1" aria-label="${t} : ajouter un">+</button><small>${h}</small></div></div>`}).join('')}</div>
+ <h2>Sauvegarde</h2><p class="dim">${WEB?"Ta progression reste sur cet appareil, dans ce navigateur. ":''}Copie-la pour la garder à l'abri ou la passer de l'appli Claude à la version web. Les photos ne sont pas dedans.</p><div class="pb"><button class="btn" id="sc">Copier ma progression</button><button class="btn" id="si">Coller une progression</button></div>
+ <div id="sb" hidden style="margin-top:12px"><textarea id="sx" aria-label="Texte de sauvegarde"></textarea><button class="btn hot" id="sg" style="margin-top:10px">Ajouter à mon carnet</button></div><p class="dim" role="status" id="sm" style="margin-top:8px"></p>
+ <h2>Version</h2><p class="dim" id="vm">Version ${VER}. ${WEB?"Les mises à jour se font toutes seules : à l'ouverture, puis toutes les 12 heures.":''}</p>${WEB?'<div class="pb"><button class="btn" id="vb">Vérifier maintenant</button></div>':''}`;
+ const say=t=>$('sm').textContent=t;
+ $('sc').onclick=async()=>{const o={};for(const k in S)if(k!=='fond'){const{photo,...v}=S[k];o[k]=v}const t=JSON.stringify({leonida:1,d:o});try{await navigator.clipboard.writeText(t);say('Copié. Colle-le dans une note, ou dans l’autre version du carnet.')}catch{$('sb').hidden=false;$('sx').value=t;$('sx').select();say('Copie le texte ci-dessus.')}};
+ $('si').onclick=()=>{$('sb').hidden=false;$('sx').value='';$('sx').focus();say('')};
+ $('sg').onclick=()=>{try{const n=bring($('sx').value);prog();$('sm').textContent=n+' éléments ajoutés à ton carnet.'}catch{say("Ce texte n'est pas une sauvegarde du carnet.")}};
+ if($('vb'))$('vb').onclick=async()=>{$('vm').textContent='Vérification…';const v=await maj(true);if($('vm'))$('vm').textContent=v===0?'Pas de connexion. Réessaie plus tard.':v>VER?'Version '+v+' trouvée, elle s’installe…':'Version '+VER+' : tu as la dernière.'}}
+/* ajoute une sauvegarde sans rien effacer : fait et favori s'additionnent, le plus grand compte gagne */
+function bring(t){
+ const d=JSON.parse(t.trim());if(d?.leonida!==1||!d.d||typeof d.d!=='object')throw 0;let n=0;const N=v=>Number.isFinite(+v)?+v:0,X=(v,m)=>Math.min(m,Math.max(0,N(v)));
+ for(const[k,v]of Object.entries(d.d)){if(!/^[a-z][\w-]{0,90}$/i.test(k)||k==='fond'||!v||typeof v!=='object')continue;const a=st(k),o={};
+  if(v.done&&!a.done)o.done=true;if(v.fav&&!a.fav)o.fav=true;if(typeof v.note==='string'&&v.note&&!a.note)o.note=v.note.slice(0,5000);
+  if(N(v.n)>(a.n||0)&&k.startsWith('col-'))o.n=X(v.n,999);if(Array.isArray(v.pos)&&!Array.isArray(a.pos))o.pos=[X(v.pos[0],802),X(v.pos[1],1130)];
+  if(v.custom&&typeof v.custom==='object'&&!v.del&&!a.custom){const c=v.custom;o.custom={n:String(c.n||'Point').slice(0,80),w:String(c.w||'').slice(0,2000),x:X(c.x,802),y:X(c.y,1130),u:!!c.u}}
+  if(Object.keys(o).length){save(k,o);n++}}
+ chips();return n}
+/* mise à jour automatique (version GitHub) : à l'ouverture, puis toutes les 12 h tant que le carnet est ouvert */
+const H12=432e5;let seen=0;
+const calmNow=()=>!draft&&!adding&&!ptr.size&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')&&($('sb')?.hidden??true);
+async function maj(hand){
+ if(!WEB)return VER;seen=Date.now();let v=0;try{const q=await fetch('version.json?t='+seen,{cache:'no-store'});if(!q.ok)return 0;v=+(await q.json()).version||0}catch{return 0}
+ if(v>VER){let t=[];try{t=JSON.parse(localStorage.leonidaEssai||'[]')}catch{}
+  if(!hand&&t[0]===v&&seen-t[1]<9e5)return v;
+  const swap=()=>{if(!hand&&!calmNow()){setTimeout(swap,20000);return}try{localStorage.leonidaEssai=JSON.stringify([v,Date.now()])}catch{}location.reload()};setTimeout(swap,hand?700:0)}
+ return v}
+function news(t){const d=document.createElement('div');d.setAttribute('role','status');d.className='news';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),6000)}
+if(WEB){
+ const due=()=>{if(document.visibilityState==='visible'&&Date.now()-seen>=H12)maj()};
+ setInterval(due,6e5);document.addEventListener('visibilitychange',due);addEventListener('online',()=>{if(!seen)maj()});setTimeout(maj,1500);
+ try{const o=+localStorage.leonidaVer;if(o&&o<VER)setTimeout(()=>news('Carnet mis à jour : version '+VER+'.'),900);localStorage.leonidaVer=VER}catch{}
+ if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+function setCol(b,v,inp){const m=+b.dataset.m;v=Math.max(0,Math.min(m,Math.round(v)||0));save('col-'+b.dataset.col,{n:v});b.querySelector('.v').textContent=v+' / '+m;b.querySelector('i').style.width=v/m*100+'%';if(!inp)b.querySelector('input').value=v}
+$('progin').addEventListener('click',e=>{const d=e.target.dataset.d;if(d){const b=e.target.closest('[data-col]');setCol(b,(st('col-'+b.dataset.col).n||0)+ +d)}});
+$('progin').addEventListener('input',e=>setCol(e.target.closest('[data-col]'),+e.target.value,1));
+$('progin').addEventListener('change',e=>setCol(e.target.closest('[data-col]'),+e.target.value));
+
+/* points recalés sur des coordonnées relevées dans le jeu (exploregta6.com) */
+const EX=new Set(["Cargo coulé", "Yacht coulé", "Sous-marin coulé", "Vieille épave", "Léviathan", "Jet privé englouti", "Ferme de corail", "Galion naufragé", "Wagons de tramway", "Hôtel englouti", "Station sous-marine BURG 1", "Hélicoptère coulé", "Bateau de pêche immergé", "Avion de ligne englouti", "Avion de chasse englouti", "Station sous-marine BURG 5", "Urca de Santa Sierra", "Yacht Undaunted", "Plongée de Bobcat Key", "Nuestra Señora de la Ética Laxa", "Épave des gardiens fantômes", "Navire de pêche coulé", "Grand voilier naufragé"]);
+const EP={'Selkie Hole':'curiosity/selkie-hole','Selkie Hole, autre entrée':'curiosity/selkie-hole','Tunnel des évadés':'unique-weapon/convict-kalinga-50',"Mine d'or MacAlister":'easter-egg/easter-egg-mineshaft-carcasses','Mine abandonnée':'easter-egg/mine-entrance','Grotte de la cascade':'easter-egg/hidden-party-cave','Égout des tortues':'easter-egg/teenage-mutant-ninja-turtles-reference','Bunker de Sharktooth Island':'easter-egg/president-russo-s-bunkers-sharktooth-island-bunker','IAA Black Site':'unique-weapon/cold-war-556','Bunker des îles Frampton':'easter-egg/cloned-bodies-bunker','Laboratoire alien':'easter-egg/alien-encounter-abandoned-building'};Object.keys(EP).forEach(n=>EX.add(n));
+const HDT=new Set(["Tunnel ferroviaire de Fairy Lane", "Tunnel ferroviaire de Pet Cemetery", "Tunnel ferroviaire de Yorktown", "Tunnel ferroviaire du Motorcycle Memorial", "Tunnel ferroviaire de la papeterie Lawton", "Tunnel ferroviaire de Kalaga Watch Tower", "Tunnel routier de Switchback", "Tunnel ferroviaire de Richard Barebone Park", "Tunnel ferroviaire de Manifest Creek", "Tunnel ferroviaire de Manifest Canyon", "Tunnel routier de Manifest Canyon", "Tunnel ferroviaire de McKittrick Farm", "Tunnel routier de Jimmy Meyer Citrus"]);
+/* ---------- fiche ---------- */
+let cur=null,draft=null,last='carte';
+const mini=p=>`<div class="mini"><button class="btn back" id="bk">Retour</button><svg viewBox="${p.x-130} ${p.y-62} 260 124" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg?(q=>`<image href="${esc(bgUrl)}" x="${q.x||0}" y="${q.y||0}" width="${802*(q.z||1)}" height="${802*(q.z||1)*bg.r}" preserveAspectRatio="none"/>`)(st('fond')):''}</svg>${bg?'':'<canvas class="mc"></canvas>'}${pin(p,'',0)}</div>`;
+const paintMini=p=>{const c=document.querySelector('.mc');if(!c)return;const w=c.clientWidth||360,h=c.clientHeight||300,d=Math.min(2,devicePixelRatio||1),z=Math.max(w/200,h/124);c.width=w*d;c.height=h*d;const x=c.getContext('2d'),x0=p.x-w/2/z,y0=p.y-h/2/z;x.setTransform(z*d,0,0,z*d,-x0*z*d,-y0*z*d);vec(x,z,x0,y0,x0+w/z,y0+h/z)};
+let assets=null,noAs=false;
+const LP={},pic=id=>{const v=st(id).photo;return /^[\w.-]+$/.test(v||'')?(WEB?LP[v]||'':'/_blob/'+v):''};
+/* photos et fond de carte gardés dans le navigateur (version GitHub) */
+const boxDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('leonida',1);q.onupgradeneeded=()=>q.result.createObjectStore('images');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx1=async(m,f)=>{const d=await boxDb();try{return await new Promise((ok,no)=>{const t=d.transaction('images',m),q=f(t.objectStore('images'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+const localAssets=async()=>{const ks=await tx1('readonly',o=>o.getAllKeys()),vs=await tx1('readonly',o=>o.getAll());ks.forEach((k,i)=>LP[k]=URL.createObjectURL(vs[i]));
+ return{upload:async b=>{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await tx1('readwrite',o=>o.put(b,id));LP[id]=URL.createObjectURL(b);return{id}},delete:async id=>{await tx1('readwrite',o=>o.delete(id));if(LP[id])URL.revokeObjectURL(LP[id]);delete LP[id]}}};
+(async()=>{try{assets=WEB?await localAssets():await window.claude.use('assets')}catch{}noAs=!assets;if(WEB&&assets)refresh();const p=cur&&all().find(p=>p.id===cur);if(p&&$('photo'))photo(p)})();
+function photo(p,msg=''){
+ const u=pic(p.id),q=encodeURIComponent('GTA 6 '+p.n);
+ $('photo').innerHTML=(u?`<img class="ph" src="${u}" alt="Ma photo : ${esc(p.n)}">`:V[p.n]&&p.c==='veh'?thumb(p)+'<p class="dim" style="font-size:14px;margin-top:6px">Dessin en attendant ta photo : inspiré du nom et de la description, la vraie voiture peut être différente.</p>':'')
+ +`<div class="pb">${assets?`<label class="btn">${u?'Changer la photo':'Ajouter ma photo'}<input type="file" id="pf" accept="image/*"></label>`:''}${u&&assets?'<button class="btn" id="px">Retirer</button>':''}${p.c!=='moi'?`<a class="btn" href="https://www.google.com/search?udm=2&q=${q}">Voir de vraies images</a>`:''}</div><p class="dim" role="status">${msg||(noAs?"L'ajout de photo marche dans l'appli Claude, une fois connecté.":'')}</p>`;
+ if($('pf'))$('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;photo(p,'Envoi de la photo…');try{
+   const b=await createImageBitmap(f),z=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*z;c.height=b.height*z;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+   const o=st(p.id).photo,a=await assets.upload(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)));save(p.id,{photo:a.id});if(o)assets.delete(o).catch(()=>{});if(cur===p.id)photo(p)}catch(x){if(cur===p.id)photo(p,"La photo n'est pas passée. Essaie une image JPG ou PNG, ou réessaie plus tard.")}};
+ if($('px'))$('px').onclick=()=>{const o=st(p.id).photo;save(p.id,{photo:''});assets.delete(o).catch(()=>{});photo(p)}}
+function sheet(p){
+ cur=p.id;const s=st(p.id),src=SRC[p.s],nb=all().filter(o=>o.id!==p.id).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,4);
+ $('sheet').innerHTML=mini(p)+`<div class="body two"><div><span class="tag" style="--c:${C[p.c][1]}">${ico(p.c)}${p.c==='veh'?T[TY[p.n]][0]:C[p.c][0]}</span>${DEC.has(p.n)?' <span class="tag" style="--c:#9fe8ff">Compte dans les 33</span>':''}${isU(p)&&p.c!=='sou'?' <span class="tag" style="--c:#ffb14a">Souterrain</span>':''}<h2>${esc(p.n)}</h2><p class="dim">${esc(p.zone)}, comté de ${esc(p.cty)}</p>
+ <div class="acts" style="margin-top:16px"><button class="btn ${s.done?'on':'hot'}" id="dn" aria-pressed="${!!s.done}">${s.done?'Fait':'Marquer fait'}</button><button class="btn ${s.fav?'on':''}" id="fv" aria-pressed="${!!s.fav}">${s.fav?'En favori':'Mettre en favori'}</button><button class="btn" id="see">Voir sur la carte</button><button class="btn" id="mv">Déplacer le point</button>${Array.isArray(s.pos)?'<button class="btn" id="mr">Remettre à sa place</button>':''}${p.c==='moi'?'<button class="btn" id="ed">Modifier</button><button class="btn" id="rm">Supprimer</button>':''}</div><div class="hero" id="photo"></div><div class="sec" style="margin-top:22px"><h3>${isU(p)&&p.c!=='moi'?"Où c'est et par où entrer":"Où c'est"}</h3><p class="lead">${esc(p.w)||'Pas encore de description.'}</p></div>
+ ${STEPS[p.n]?`<div class="sec"><h3>Étape par étape</h3><ol>${STEPS[p.n].map(t=>`<li>${t}</li>`).join('')}</ol></div>`:''}
+ ${p.a?`<div class="sec"><h3>À savoir</h3><p>${esc(p.a)}</p></div>`:''}
+ ${p.c==='veh'&&!NOREG.has(p.n)?`<div class="sec"><h3>Pour la garder</h3><p>Le cloneur de clés se débloque au chapitre 3. Pay &amp; Spray retire les traceurs simples au même chapitre. Pour un traceur avancé, il faut passer par la liste de Randy, au chapitre 4.</p></div>`:''}
+ <div class="sec"><h3>Ma note</h3><textarea id="note" placeholder="Heure, astuce, code…" aria-label="Ma note">${esc(s.note)}</textarea></div>
+ ${src?`<p class="dim" style="margin-top:18px">${EX.has(p.n)?'Position contrôlée avec les coordonnées de <a href="https://exploregta6.com/locations/'+(EP[p.n]||'underwater-discovery')+'">ExploreGTA6</a>. Infos : ':HDT.has(p.n)?"Position tirée des coordonnées de la carte communautaire et recalée sur la carte HD. Source : ":"Position approximative, placée d'après le quartier et le repère décrit par "}<a href="${src[1]}">${src[0]}</a>. <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('GTA 6 '+p.n+' location')}">Chercher une vidéo</a></p>`:''}</div>
+ <div>
+ <div class="sec"><h3>À côté</h3>${nb.map(row).join('')}</div></div></div>`;
+ photo(p);paintMini(p);
+ $('dn').onclick=()=>{save(p.id,{done:!st(p.id).done});flip()};$('fv').onclick=()=>{save(p.id,{fav:!st(p.id).fav});flip()};
+ function flip(){const s=st(p.id),d=$('dn'),f=$('fv');d.className='btn '+(s.done?'on':'hot');d.textContent=s.done?'Fait':'Marquer fait';d.setAttribute('aria-pressed',!!s.done);f.className='btn '+(s.fav?'on':'');f.textContent=s.fav?'En favori':'Mettre en favori';f.setAttribute('aria-pressed',!!s.fav);const m=document.querySelector('.mini .pin');m.classList.toggle('done',!!s.done);m.classList.toggle('fav',!!s.fav)}
+ $('note').oninput=e=>save(p.id,{note:e.target.value});
+ $('see').onclick=()=>{off.clear();query=$('q').value='';chips();types();location.hash='carte';show('carte');setLvl(isU(p)?1:0,1);target=p.id;const h=map.clientHeight/2/3.2;k=lim(3.2);tx=map.clientWidth/2-p.x*k;ty=(h-p.y)*k;go(p.x,p.y,isU(p)?16:8,700)};
+ $('mv').onclick=()=>{$('see').click();adding=true;$('ln').hidden=true;moving=p.id;$('tip').firstElementChild.textContent='Touche la bonne position pour : '+p.n;$('tip').hidden=false;$('add').hidden=true};
+ if($('mr'))$('mr').onclick=()=>{save(p.id,{pos:0});sheet(all().find(o=>o.id===p.id))};
+ if($('ed'))$('ed').onclick=()=>{draft={id:p.id,x:p.x,y:p.y,n:p.n,w:p.w,u:!!p.u};location.hash='nouveau'};
+ if($('rm'))$('rm').onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer la suppression';return}save(p.id,{del:true});location.hash='carte'}}
+function form(){
+ if(!draft){location.hash='carte';return}cur=null;
+ $('sheet').innerHTML=mini({id:'x',c:'moi',x:draft.x,y:draft.y})+`<div class="body"><form id="f"><h2>${draft.id?'Modifier le point':'Nouveau point'}</h2><label for="fn">Nom</label><input id="fn" required maxlength="80" placeholder="Voiture trouvée, planque…" value="${esc(draft.n)}"><label for="fw">Description</label><textarea id="fw" maxlength="2000" placeholder="Où exactement, comment y accéder…">${esc(draft.w)}</textarea><div class="acts"><button class="btn hot">Enregistrer</button><button type="button" class="btn" id="no">Annuler</button></div></form></div>`;
+ paintMini(draft);$('fn').oninput=e=>draft.n=e.target.value;$('fw').oninput=e=>draft.w=e.target.value;$('no').onclick=()=>{draft=null;location.hash='carte'};
+ $('f').onsubmit=e=>{e.preventDefault();const n=draft.n.trim();if(!n)return;const id=draft.id||'moi-'+Date.now().toString(36);save(id,{custom:{n,w:draft.w.trim(),x:draft.x,y:draft.y,u:!!draft.u}});draft=null;location.replace('#p-'+id)}}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='bk'){draft=null;location.hash=last}});
+
+/* ---------- navigation ---------- */
+function show(v){
+ const sh=v==='sheet';if(v!=='carte'){stop();ptr.clear();pd=0}$('map').hidden=v!=='carte';$('list').hidden=v!=='liste';$('prog').hidden=v!=='progression';$('links').hidden=v!=='liens';$('sheet').hidden=!sh;
+ document.querySelector('header').hidden=sh||v==='progression'||v==='liens';
+ if(!sh){last=v;cur=null;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+ if(v==='carte'){if(!init)start();else move(true)}if(v==='liste')list();if(v==='progression')prog()}
+function route(){const h=location.hash.slice(1);$('group').hidden=true;
+ if(h==='nouveau'&&draft){show('sheet');form();$('sheet').scrollTop=0;return}
+ const p=h.startsWith('p-')&&all().find(p=>'p-'+p.id===h);if(p){show('sheet');sheet(p);$('sheet').scrollTop=0;return}
+ show(['liste','progression','liens'].includes(h)?h:'carte')}
+addEventListener('hashchange',route);
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v}};
+function chips(){const has=mine().length;$('chips').innerHTML=Object.keys(C).filter(c=>c!=='moi'||has).map(c=>`<button data-c="${c}" style="--c:${C[c][1]}" aria-pressed="${off.has(c)}">${ico(c)}${C[c][0]}</button>`).join('')}
+function types(){const v=off.has('veh')&&off.size===1;if(!v)vt='';$('types').hidden=!v;if(!v)return;const n={};P.forEach(p=>{if(p.c==='veh')n[TY[p.n]]=(n[TY[p.n]]||0)+1});$('types').innerHTML=[['','Tous'],...Object.keys(T).map(t=>[t,T[t][0]+' '+n[t]])].map(([t,l])=>`<button data-t="${t}" aria-pressed="${t===vt}">${l}</button>`).join('')}
+$('types').onclick=e=>{const b=e.target.closest('button');if(!b)return;vt=b.dataset.t;$('types').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));again();if(!map.hidden&&vt){const l=vis();if(l.length)box(l,80,7)}};
+const again=()=>{if(!$('map').hidden)pins();if(!$('list').hidden)list()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;off.has(c)?off.delete(c):off.add(c);b.setAttribute('aria-pressed',off.has(c));types();again()};
+let qt=0;$('q').oninput=e=>{query=e.target.value;again();clearTimeout(qt);qt=setTimeout(()=>{if(lvl>=.5&&!vis().length&&shown().length)setLvl(0);const l=vis();if(!map.hidden&&query.trim()&&l.length)box(l,80,7)},450)};
+$('q').onkeydown=e=>{if(e.key==='Enter'){const l=shown();if(l.length===1)location.hash='p-'+l[0].id;else if(l.length)location.hash='liste'}};
+function refresh(){loadBg();chips();types();again();const a=document.activeElement;if(!$('prog').hidden&&!$('prog').contains(a))prog();if(!$('sheet').hidden&&cur&&a?.id!=='note'){const p=all().find(p=>p.id===cur);if(p){const y=$('sheet').scrollTop;sheet(p);$('sheet').scrollTop=y}}}
+let ow=0,oh=0;const ro=new ResizeObserver(()=>{const w=map.clientWidth;const h=map.clientHeight;if(!w||map.hidden||(w===ow&&h===oh))return;if(ow&&init&&cen){limits();k=lim(k);tx=w/2-cen[0]*k;ty=h/2-cen[1]*k;move(true)}ow=w;oh=h});ro.observe(map);
+const boot=d=>{if(d?.draft)draft=d.draft;if(d?.q){query=$('q').value=d.q}if(d?.off)off=new Set(d.off);vt=d?.vt||'';setLvl(lvl,1);chips();types();route();loadBg()};
+window.claude?.hot?.snapshot?.(()=>({draft,q:query,off:[...off],vt}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
